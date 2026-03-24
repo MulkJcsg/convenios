@@ -1,0 +1,26 @@
+{
+  "scriptId": "1md0vvDgdiRtFYoCW1IhJFUckrMVhRRV7c_CIMoAGw_HVG4FhMqAU0LWk",
+  "rootDir": "",
+  "scriptExtensions": [
+    ".js",
+    ".gs"
+  ],
+  "htmlExtensions": [
+    ".html"
+  ],
+  "jsonExtensions": [
+    ".json"
+  ],
+  "filePushOrder": [],
+  "skipSubdirectories": false,
+  "ignorePatterns": [
+    ".venv/**",
+    ".venv",
+    "node_modules/**",
+    ".git/**",
+    "*.py",
+    ".env",
+    ".git",
+    "__pycache__"
+  ]
+}

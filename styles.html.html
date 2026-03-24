@@ -1,0 +1,206 @@
+<style>
+  /* ==================== RESET ====================*/
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f7fa;
+    color: #1f2937;
+    line-height: 1.6;
+  }
+
+  /* ==================== TYPOGRAPHY ====================*/
+  h1 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+  h2 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  h3 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+  h4 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+  p { font-size: 14px; color: #6b7280; }
+
+  /* ==================== CONTAINERS ====================*/
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* ==================== CARDS ====================*/
+  .card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    padding: 20px;
+    transition: all 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+    transform: translateY(-2px);
+  }
+
+  /* ==================== BUTTONS ====================*/
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: #3b82f6;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #2563eb;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+  }
+
+  .btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  .btn-secondary:hover {
+    background: #e5e7eb;
+  }
+
+  .btn-success {
+    background: #10b981;
+    color: white;
+  }
+
+  .btn-success:hover {
+    background: #059669;
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #dc2626;
+  }
+
+  /* ==================== FORMS ====================*/
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background: white;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .form-group input::placeholder {
+    color: #9ca3af;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ==================== GRID ====================*/
+  .grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+  /* ==================== UTILITIES ====================*/
+  .mt-10 { margin-top: 10px; }
+  .mt-20 { margin-top: 20px; }
+  .mt-30 { margin-top: 30px; }
+  .mt-40 { margin-top: 40px; }
+
+  .mb-10 { margin-bottom: 10px; }
+  .mb-20 { margin-bottom: 20px; }
+  .mb-30 { margin-bottom: 30px; }
+  .mb-40 { margin-bottom: 40px; }
+
+  .p-10 { padding: 10px; }
+  .p-20 { padding: 20px; }
+  .p-30 { padding: 30px; }
+
+  .rounded-sm { border-radius: 4px; }
+  .rounded { border-radius: 8px; }
+  .rounded-lg { border-radius: 12px; }
+  .rounded-full { border-radius: 9999px; }
+
+  .text-center { text-align: center; }
+  .text-muted { color: #6b7280; }
+  .text-error { color: #ef4444; }
+  .text-success { color: #10b981; }
+
+  /* ==================== ANIMATIONS ====================*/
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .fade-in { animation: fadeIn 0.3s ease; }
+  .slide-in { animation: slideInLeft 0.3s ease; }
+
+  /* ==================== RESPONSIVE ====================*/
+  @media (max-width: 768px) {
+    h1 { font-size: 22px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 16px; }
+    
+    .container {
+      padding: 20px 15px;
+    }
+  }
+</style>
+

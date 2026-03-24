@@ -1,0 +1,23 @@
+{
+  "name": "sistema-convenios",
+  "version": "2.0.0",
+  "description": "Sistema integral de gestión y análisis de convenios educativos",
+  "author": "Sistema Educativo",
+  "license": "MIT",
+  "keywords": [
+    "convenios",
+    "educación",
+    "dashboard",
+    "análisis",
+    "google-apps-script"
+  ],
+  "type": "commonjs",
+  "scripts": {
+    "test": "echo 'Tests pending'",
+    "dev": "clasp push",
+    "build": "clasp deploy"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  }
+}

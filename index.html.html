@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  
+  <!-- Favicon (data URI - evita error 404) -->
+  <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAQAAEABACoBAAARgAAACAgAAABACAAqAgAAF4BAAAoAAAAEAAAACAAAAABACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIg==">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==================== VARIABLES DE TEMAS ====================*/
+    :root {
+      --bg-primary: #f5f7fa;
+      --bg-secondary: white;
+      --bg-tertiary: #f3f4f6;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --border-color: #e5e7eb;
+      --border-dark: #d1d5db;
+      --shadow: rgba(0,0,0,0.05);
+      --shadow-lg: rgba(0,0,0,0.08);
+      --blue-primary: #3b82f6;
+      --blue-dark: #2563eb;
+    }
+
+    body.dark-mode {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5f0;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-dark: #475569;
+      --shadow: rgba(0,0,0,0.2);
+      --shadow-lg: rgba(0,0,0,0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* THEME TOGGLE BUTTON */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      z-index: 999;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px var(--shadow-lg);
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px var(--shadow-lg);
+      border-color: var(--blue-primary);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      padding: 30px 20px;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 0 1px 3px var(--shadow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .sidebar h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 25px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+      transition: color 0.3s ease;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--blue-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--blue-primary);
+      color: white;
+      border-left: 3px solid var(--blue-dark);
+      padding-left: 11px;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 40px;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      display: block;
+      transition: display 0.3s ease;
+    }
+
+    /* FULLSCREEN FORM */
+    .section.fullscreen {
+      position: static;
+      top: auto;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      height: auto;
+      overflow-y: auto;
+      background: transparent;
+      z-index: auto;
+      padding: 0;
+      margin: 0;
+      border-radius: 0;
+      display: none !important;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.fullscreen.active {
+      display: block !important;
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fullscreen-form-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      min-height: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fullscreen-form-wrapper .header {
+      margin-bottom: 30px;
+    }
+
+    .fullscreen-form-wrapper .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 8px 0;
+    }
+
+    .fullscreen-form-wrapper .header p {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    /* KPI CARDS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      border-color: var(--blue-primary);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .card span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      font-weight: 600;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--blue-primary);
+    }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: color 0.3s ease;
+    }
+
+    /* CHARTS */
+    .charts {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-container {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    canvas {
+      max-height: 300px;
+    }
+
+    /* FORM STYLES */
+    .form-container {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 30px;
+      border: 1px solid var(--border-color);
+      max-width: 100%;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    #nuevoConvenio {
+      padding: 40px 0;
+    }
+
+    #nuevoConvenio .fullscreen-form-wrapper {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 30px;
+      max-width: 700px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      transition: color 0.3s ease;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-color);
+    }
+
+    /* WELCOME SECTION */
+    .welcome-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+
+    .welcome-box h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .welcome-box p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    /* INSTITUTIONAL HEADER */
+    .institutional-header {
+      background: var(--bg-secondary);
+      border-bottom: 2px solid var(--blue-primary);
+      padding: 20px 40px;
+      margin-left: -40px;
+      margin-right: -40px;
+      margin-top: -40px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      box-shadow: 0 2px 8px var(--shadow-lg);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .institutional-header img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .institutional-header-content {
+      flex: 1;
+    }
+
+    .institutional-header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      transition: color 0.3s ease;
+    }
+
+    .institutional-header-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    /* SYSTEM TITLE */
+    .system-title {
+      background: linear-gradient(90deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
+      color: white;
+      padding: 20px 30px;
+      margin-left: -40px;
+      margin-right: -40px;
+      margin-bottom: 40px;
+      border-radius: 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+    }
+
+    .system-title h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.2px;
+      line-height: 1.4;
+    }
+
+    .header {
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: var(--text-primary);
+      transition: color 0.3s ease;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin: 0;
+      transition: color 0.3s ease;
+    }
+
+    .fullscreen-form-wrapper .header h1 {
+      color: var(--text-primary);
+    }
+
+    .fullscreen-form-wrapper .header p {
+      color: var(--text-secondary);
+    }
+
+  </style>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS for local xlsx parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+</head>
+
+<body>
+
+<!-- THEME TOGGLE BUTTON -->
+<button class="theme-toggle" onclick="App.toggleTheme()" title="Cambiar tema">
+  <span id="themeIcon">🌙</span>
+</button>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>📊 Sistema</h2>
+
+  <button class="nav-btn active" onclick="App.navegarSeccion('inicio', this)">
+    <span>🏠</span>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-btn" onclick="App.navegarSeccion('congestion', this)">
+    <span>📈</span>
+    <span>Cogestión</span>
+  </button>
+  <button class="nav-btn" onclick="App.navegarSeccion('nuevoConvenio', this)">
+    <span>➕</span>
+    <span>Nuevo Convenio</span>
+  </button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INSTITUTIONAL HEADER -->
+  <div class="institutional-header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Logo_del_Ministerio_de_Educaci%C3%B3n_%28Rep%C3%BAblica_Dominicana%29.svg/960px-Logo_del_Ministerio_de_Educaci%C3%B3n_%28Rep%C3%BAblica_Dominicana%29.svg.png" alt="Logo Ministerio">
+    <div class="institutional-header-content">
+      <h1>Viceministerio de Supervisión y Control de la Calidad de la Educación</h1>
+      <div class="institutional-header-subtitle">Dirección de Fortalecimiento y Supervisión de la Gestión Educativa</div>
+    </div>
+  </div>
+
+  <!-- SYSTEM TITLE -->
+  <div class="system-title">
+        <h1>Bienvenido</h1>
+    <h2>📊 Sistema de Gestion y Monitoreo de Centros de Cogestion RD</h2>
+  </div>
+
+  <!-- INICIO -->
+  <div id="inicio" class="section active">
+    <div class="header">
+      </div>
+
+    <div class="welcome-box">
+      <h2>Gestión Integral de Convenios</h2>
+      </div>
+    
+    <div class="section-title">📊 Indicadores Generales</div>
+    
+    <!-- KPI -->
+    <div class="stats" id="kpiInicio">
+      <div class="card"><span>Total Centros</span><h3 id="kpi-centros">...</h3></div>
+      <div class="card"><span>Personal Docente</span><h3 id="kpi-docentes">...</h3></div>
+      <div class="card"><span>Personal Admin</span><h3 id="kpi-admin">...</h3></div>
+      <div class="card"><span>Total Matrícula</span><h3 id="kpi-matricula">...</h3></div>
+      <div class="card"><span>Unidades Operativas</span><h3 id="kpi-unidades">...</h3></div>
+      <div class="card"><span>Niveles Educativos</span><h3 id="kpi-niveles">...</h3></div>
+    </div>
+
+    <!-- TABLA DESGLOSE NIVELES -->
+    <div class="section-title">📚 Desglose de Niveles Educativos</div>
+    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+      <div style="overflow-x: auto;">
+        <table id="tablaNiveles" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead style="background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+            <tr>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Nivel Educativo</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151;">Cantidad de Centros</th>
+            </tr>
+          </thead>
+          <tbody id="tablaNivelesBody">
+            <tr>
+              <td colspan="2" style="padding: 20px; text-align: center; color: #9ca3af;">Cargando datos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABLA DESGLOSE UNIDADES OPERATIVAS -->
+    <div class="section-title">🏢 Desglose de Unidades Operativas</div>
+    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+      <div style="overflow-x: auto;">
+        <table id="tablaUnidades" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead style="background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+            <tr>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Unidad Operativa</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Centros</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Instituciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaUnidadesBody">
+            <tr>
+              <td colspan="3" style="padding: 20px; text-align: center; color: #9ca3af;">Cargando datos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONGESTIÓN -->
+  <div id="congestion" class="section">
+    <div class="header">
+      <h1>Indicadores de Cogestión</h1>
+      <p>Análisis detallado de la distribución de estudiantes y personal</p>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="section-title">Filtros de Búsqueda</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #f0f4f8 0%, #e8eef3 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+      <div>
+        <label for="filterRegional" style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Regional</label>
+        <select id="filterRegional" style="width: 100%; padding: 10px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;" onchange="App.onFiltroChange()">
+          <option value="">-- Todas las regionales --</option>
+        </select>
+      </div>
+      <div>
+        <label for="filterDistrito" style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Distrito</label>
+        <select id="filterDistrito" style="width: 100%; padding: 10px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;" onchange="App.onDistritoChange()">
+          <option value="">-- Todos los distritos --</option>
+        </select>
+      </div>
+      <div>
+        <label for="filterCentro" style="display: block; margin-bottom: 5px; font-weight: 600; color: #374151;">Centro Educativo</label>
+        <select id="filterCentro" style="width: 100%; padding: 10px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;">
+          <option value="">-- Todos los centros --</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: flex-end;">
+        <button onclick="App.aplicarFiltros()" class="btn btn-primary" style="flex: 1; padding: 10px 20px; height: 42px;">
+          <span>🔍</span>
+          <span>Filtrar</span>
+        </button>
+        <button onclick="App.limpiarFiltros()" class="btn btn-secondary" style="flex: 1; padding: 10px 20px; height: 42px;">
+          <span>🗑️</span>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR DE INFORMACIÓN DETALLADA DEL CENTRO -->
+    <div id="infoDetalleCentro" style="display: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="margin: 0; font-size: 20px; font-weight: 700;">📋 Información Detallada del Centro</h3>
+        <button onclick="App.cerrarDetalleCentro()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600;">✕ Cerrar</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+        <div class="info-item"><strong>Código del Centro:</strong> <span id="det-codigoCentro">-</span></div>
+        <div class="info-item"><strong>Centro Educativo:</strong> <span id="det-centroEducativo">-</span></div>
+        <div class="info-item"><strong>Código Plantel:</strong> <span id="det-codigoPlantel">-</span></div>
+        <div class="info-item"><strong>Institución:</strong> <span id="det-institucion">-</span></div>
+        <div class="info-item"><strong>No. de Convenio:</strong> <span id="det-noConvenio">-</span></div>
+        <div class="info-item"><strong>Fecha de Firma:</strong> <span id="det-fechaFirma">-</span></div>
+        <div class="info-item"><strong>Fecha de Vencimiento:</strong> <span id="det-fechaVencimiento">-</span></div>
+        <div class="info-item"><strong>Matrícula Actual:</strong> <span id="det-matriculaActual">-</span></div>
+        <div class="info-item"><strong>Personal Docente:</strong> <span id="det-cantidadDocente">-</span></div>
+        <div class="info-item"><strong>Personal Administrativo:</strong> <span id="det-cantidadAdmin">-</span></div>
+        <div class="info-item"><strong>Déficit de Personal:</strong> <span id="det-deficitPersonal">-</span></div>
+        <div class="info-item"><strong>Tanda:</strong> <span id="det-tanda">-</span></div>
+        <div class="info-item"><strong>Unidad Operativa:</strong> <span id="det-unidadOperativa">-</span></div>
+        <div class="info-item"><strong>Niveles:</strong> <span id="det-niveles">-</span></div>
+        <div class="info-item"><strong>Situación:</strong> <span id="det-situacion">-</span></div>
+        <div class="info-item"><strong>STATUS 25/05/2021:</strong> <span id="det-status">-</span></div>
+      </div>
+    </div>
+
+    <style>
+      .info-item {
+        background: rgba(255,255,255,0.15);
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        backdrop-filter: blur(10px);
+      }
+      .info-item strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .info-item span {
+        font-size: 16px;
+        font-weight: 600;
+      }
+    </style>
+
+    <!-- KPI -->
+    <div class="section-title">Indicadores Clave</div>
+    <div class="stats" id="kpiCongestion">
+      <div class="card"><span>Centros</span><h3 id="ckpi-centros">0</h3></div>
+      <div class="card"><span>Total Matrícula</span><h3 id="ckpi-matricula">0</h3></div>
+      <div class="card"><span>Nómina Docente</span><h3 id="ckpi-docentes">0</h3></div>
+      <div class="card"><span>Nómina Admin</span><h3 id="ckpi-admin">0</h3></div>
+      <div class="card"><span>Total Personal</span><h3 id="ckpi-personal">0</h3></div>
+      <div class="card"><span>Presup. Docente</span><h3 id="ckpi-pres-doc">0</h3></div>
+      <div class="card"><span>Presup. Admin</span><h3 id="ckpi-pres-admin">0</h3></div>
+      <div class="card"><span>Presup. Total</span><h3 id="ckpi-pres-total">0</h3></div>
+    </div>
+    
+    <!-- CHARTS -->
+    <div class="section-title">Visualización de Datos</div>
+    <div class="charts">
+      <div class="chart-container">
+        <canvas id="chart1"></canvas>
+      </div>
+      <div class="chart-container">
+        <canvas id="chart2"></canvas>
+      </div>
+      <div class="chart-container">
+        <canvas id="chart3"></canvas>
+      </div>
+    </div>
+
+    <!-- TABLA RESUMEN REGIONAL -->
+    <div class="section-title">Resumen por Regional</div>
+    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+      <div style="overflow-x: auto;">
+        <table id="tablaResumenRegional" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead style="background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+            <tr>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Regional</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Centros</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Matrícula</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Docentes</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Admin</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Presupuesto Total</th>
+            </tr>
+          </thead>
+          <tbody id="tablaResumenBody">
+            <tr>
+              <td colspan="6" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABLA DE DATOS COMPLETOS -->
+    <div class="section-title">📋 Detalle Completo de Centros Educativos</div>
+    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+      <div style="overflow-x: auto;">
+        <table id="tablaDatos" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead style="background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+            <tr>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Regional</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Distrito</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Código Centro</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Centro Educativo</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Institución</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">No. Convenio</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Código Plantel</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Fecha Firma del Convenio</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Fecha Vencimiento del Convenio</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Matrícula</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Docentes</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Admin</th>
+              <th style="padding: 12px; text-align: center; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Déficit</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Tanda</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Unidad Operativa</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Niveles</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151; border-right: 1px solid #e5e7eb;">Situación</th>
+              <th style="padding: 12px; text-align: left; font-weight: 600; color: #374151;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody">
+            <tr>
+              <td colspan="18" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar. Aplica filtros para ver resultados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVO CONVENIO -->
+  <div id="nuevoConvenio" class="section fullscreen">
+    <div class="fullscreen-form-wrapper">
+      <div class="header">
+        <h1>Crear Nuevo Convenio</h1>
+        <p>Completa el formulario para registrar un nuevo convenio educativo con el Ministerio</p>
+      </div>
+
+      <form id="formConvenio">
+      
+      <!-- ROW 1: Código e Institución -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="codigo">Código del Convenio *</label>
+          <input type="text" id="codigo" name="codigo" placeholder="Ej: CON-2026-045" required>
+        </div>
+        <div class="form-group">
+          <label for="nombreInstitucion">Nombre de la Institución *</label>
+          <input type="text" id="nombreInstitucion" name="nombreInstitucion" placeholder="Ej: Instituto Técnico Nueva Esperanza" required>
+        </div>
+      </div>
+
+      <!-- ROW 2: Regional y Distrito -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="regional">Regional Educativa *</label>
+          <select id="regional" name="regional" required onchange="App.cargarDistritosPorRegional()">
+            <option value="">-- Seleccionar Regional --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="distrito">Distrito *</label>
+          <select id="distrito" name="distrito" required>
+            <option value="">-- Seleccionar Distrito --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ROW 3: Nivel y Modalidad -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nivelEducativo">Nivel Educativo *</label>
+          <select id="nivelEducativo" name="nivelEducativo" required>
+            <option value="">Seleccionar nivel...</option>
+            <option value="Inicial">Inicial</option>
+            <option value="Primaria">Primaria</option>
+            <option value="Secundaria">Secundaria</option>
+            <option value="Especial">Especial</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modalidad">Modalidad *</label>
+          <select id="modalidad" name="modalidad" required>
+            <option value="">Seleccionar modalidad...</option>
+            <option value="Presencial">Presencial</option>
+            <option value="Virtual">Virtual</option>
+            <option value="Híbrida">Híbrida</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ROW 4: Matrícula y Personal -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="matricula">Matrícula (Estudiantes) *</label>
+          <input type="number" id="matricula" name="matricula" min="10" placeholder="Mínimo 10" required>
+        </div>
+        <div class="form-group">
+          <label for="docentesNomina">Nómina Docente *</label>
+          <input type="number" id="docentesNomina" name="docentesNomina" min="1" placeholder="Cantidad de docentes" required>
+        </div>
+        <div class="form-group">
+          <label for="adminNomina">Nómina Administrativa *</label>
+          <input type="number" id="adminNomina" name="adminNomina" min="1" placeholder="Cantidad de administrativos" required>
+        </div>
+      </div>
+
+      <!-- ROW 5: Fecha y Centro -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaInicio">Fecha de Inicio del Convenio *</label>
+          <input type="date" id="fechaInicio" name="fechaInicio" required>
+        </div>
+        <div class="form-group">
+          <label for="centroEducativo">Centro Educativo (Opcional)</label>
+          <input type="text" id="centroEducativo" name="centroEducativo" placeholder="Ej: Liceo José María Montes de Oca">
+        </div>
+      </div>
+
+      <!-- ROW 6: Descripción -->
+      <div class="form-group">
+        <label for="descripcion">Descripción del Convenio</label>
+        <textarea id="descripcion" name="descripcion" placeholder="Detalles adicionales del convenio educativo..." rows="4"></textarea>
+      </div>
+
+      <!-- Botones de acción -->
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="submit" class="btn btn-primary">
+          <span>✓</span>
+          <span>Guardar Convenio</span>
+        </button>
+        <button type="reset" class="btn btn-secondary">
+          <span>↺</span>
+          <span>Limpiar Formulario</span>
+        </button>
+      </div>
+
+      <div style="padding: 10px; background: #e0f7facc; color: #00838f; border-radius: 5px; margin-top: 15px; font-size: 13px;">
+        <strong>ℹ️ Nota:</strong> Los campos marcados con * son obligatorios. Al guardar el convenio, quedará en estado "Pendiente" de aprobación.
+      </div>
+    </form>
+  </div>
+</div>
+
+</div>
+
+<script>
+const App = {
+  localData: null,
+  demoData: [
+    { 'Regional': 'Regional 01', 'Distrito': 'Distrito A', 'Centro Educativo': 'Centro 1', 'Institución': 'Inst 1', 'No. Convenio': 'C-001', 'Fecha Firma': '2024-01-01', 'Fecha Vencimiento': '2026-01-01', 'Matrícula': 120, 'Docentes': 25, 'Admin': 5, 'Déficit': 0, 'Tanda': 'Tanda 1', 'Unidad Operativa': 'UO1', 'Niveles': 'Inicial', 'Situación': 'Activa', 'Status': 'Vigente' },
+    { 'Regional': 'Regional 02', 'Distrito': 'Distrito B', 'Centro Educativo': 'Centro 2', 'Institución': 'Inst 2', 'No. Convenio': 'C-002', 'Fecha Firma': '2024-02-01', 'Fecha Vencimiento': '2026-02-01', 'Matrícula': 250, 'Docentes': 18, 'Admin': 4, 'Déficit': 0, 'Tanda': 'Tanda 2', 'Unidad Operativa': 'UO2', 'Niveles': 'Primaria', 'Situación': 'Activa', 'Status': 'Vigente' }
+  ],
+  getDataSource() {
+    const source = (Array.isArray(this.localData) && this.localData.length > 0) ? this.localData : this.demoData;
+    return source.map(item => this.canonicalizeRow(item));
+  },
+
+  canonicalizeRow(row) {
+    if (row.__canonical__) return row;
+    const keys = Object.keys(row);
+    const valueByTerms = (terms) => {
+      const found = keys.find(key => terms.every(term => key.toLowerCase().includes(term)));
+      if (found && row[found] !== undefined && row[found] !== null && row[found] !== '') return row[found];
+      const partial = keys.find(key => terms.some(term => key.toLowerCase().includes(term)));
+      if (partial && row[partial] !== undefined && row[partial] !== null && row[partial] !== '') return row[partial];
+      return '';
+    };
+
+    const normalized = {
+      ...row,
+      Regional: valueByTerms(['regional']),
+      Distrito: valueByTerms(['distrito']),
+      'Centro Educativo': valueByTerms(['centro', 'educativo']),
+      'Matrícula': Number(valueByTerms(['matricula']) || 0),
+      Docentes: Number(valueByTerms(['docente']) || 0),
+      Admin: Number(valueByTerms(['administrativ', 'admin']) || 0),
+      Niveles: valueByTerms(['nivel']),
+      Institución: valueByTerms(['institucion']),
+      'No. Convenio': valueByTerms(['convenio']),
+      'Fecha Firma': valueByTerms(['firma']),
+      'Fecha Vencimiento': valueByTerms(['vencimiento']),
+      'Déficit': valueByTerms(['deficit']),
+      Status: valueByTerms(['status', 'situacion'])
+    };
+
+    Object.defineProperty(normalized, '__canonical__', { value: true, enumerable: false });
+    return normalized;
+  },
+  loadXlsxData() {
+    console.log('📂 Iniciando carga de DATOS_CONVENIOS_CENTROS.xlsx...');
+    
+    if (!window.XLSX) {
+      const err = 'XLSX library no disponible';
+      console.error('❌ ' + err);
+      return Promise.reject(new Error(err)); 
+    }
+    console.log('✅ XLSX library disponible');
+
+    return fetch('DATOS_CONVENIOS_CENTROS.xlsx')
+      .then(response => {
+        console.log(`📡 Respuesta del fetch: ${response.status} ${response.statusText}`);
+        if (!response.ok) {
+          throw new Error(`No se pudo cargar el archivo de datos local. Status: ${response.status}`);
+        }
+        return response.arrayBuffer();
+      })
+      .then(arrayBuffer => {
+        console.log(`✅ Archivo descargado: ${(arrayBuffer.byteLength / 1024).toFixed(2)} KB`);
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+        console.log('📊 Hojas disponibles en workbook:', Object.keys(workbook.Sheets));
+        
+        const sheetName = 'LISTADO_GENERAL';
+        if (!workbook.Sheets[sheetName]) {
+          throw new Error(`Hoja "${sheetName}" no encontrada. Hojas disponibles: ${Object.keys(workbook.Sheets).join(', ')}`);
+        }
+        console.log(`✅ Hoja "${sheetName}" encontrada`);
+
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: '' });
+        console.log(`📋 Total de filas en hoja: ${rows.length}`);
+        console.log('🔍 Primeras 3 filas crudas:', rows.slice(0, 3));
+
+        const headerRowIndex = rows.findIndex(row => row.some(cell => typeof cell === 'string' && cell.toLowerCase().includes('regional')));
+        console.log(`🔍 Índice de fila de encabezados (con 'regional'): ${headerRowIndex}`);
+
+        if (headerRowIndex < 0) {
+          throw new Error('No se encontró fila de encabezados con "regional"');
+        }
+
+        const headers = rows[headerRowIndex].map(c => String(c).trim()).filter(c => c !== '');
+        console.log(`📋 Encabezados encontrados (${headers.length}):`, headers);
+
+        const data = rows.slice(headerRowIndex + 1)
+          .map(row => {
+            const obj = {};
+            headers.forEach((header, i) => {
+              obj[header] = row[i] !== undefined && row[i] !== null ? row[i] : '';
+            });
+            return obj;
+          })
+          .filter(row => Object.values(row).some(v => v !== '' && v !== null))
+          .map(row => this.canonicalizeRow(row));
+
+        console.log(`✅ Registros válidos después de filtrar: ${data.length}`);
+        if (data.length > 0) {
+          console.log('🔍 Primer registro después de canonicalización:', data[0]);
+          console.log('🔍 Segundo registro:', data[1]);
+        }
+        
+        this.localData = data;
+        console.log(`✅ Data guardada en App.localData (${data.length} registros)`);
+        return data;
+      })
+      .catch(err => {
+        console.error('❌ ERROR en loadXlsxData():', err.message);
+        console.error(err.stack);
+        throw err;
+      });
+  },
+
+  navegarSeccion(id, btn) {
+    // Actualizar secciones
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    
+    // Actualizar botones
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Inicializar secciones específicas
+    if (id === 'inicio') {
+      setTimeout(() => App.cargarKPIInicio(), 100);
+    }
+
+    if (id === 'nuevoConvenio') {
+      setTimeout(() => App.inicializarFormulario(), 100);
+    }
+
+    if (id === 'congestion') {
+      setTimeout(() => App.inicializarFiltroCongestion(), 100);
+    }
+  },
+
+  toggleTheme() {
+    const body = document.body;
+    const icon = document.getElementById('themeIcon');
+    
+    body.classList.toggle('dark-mode');
+    
+    if (body.classList.contains('dark-mode')) {
+      icon.textContent = '☀️';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      icon.textContent = '🌙';
+      localStorage.setItem('theme', 'light');
+    }
+  },
+
+  // ========== VERIFICAR GOOGLE APPS SCRIPT ==========
+  
+  isGoogleAppsScript() {
+    return typeof google !== 'undefined' && google.script && google.script.run;
+  },
+
+  // ========== BÚSQUEDA DE CLAVES EN OBJETOS ==========
+  
+  findKey(obj, terms) {
+    if (!obj) return null;
+    const keys = Object.keys(obj);
+    
+    // Búsqueda exacta: todos los términos deben estar presentes
+    for (const key of keys) {
+      const keyLower = key.toLowerCase();
+      const allTermsMatch = terms.every(term => keyLower.includes(term.toLowerCase()));
+      if (allTermsMatch) return key;
+    }
+    
+    // Búsqueda parcial si no hay coincidencia exacta
+    for (const key of keys) {
+      const keyLower = key.toLowerCase();
+      for (const term of terms) {
+        if (keyLower.includes(term.toLowerCase())) {
+          return key;
+        }
+      }
+    }
+    return null;
+  },
+
+  // ========== FORMULARIO NUEVO CONVENIO ==========
+  
+  inicializarFormulario() {
+    const selectRegional = document.getElementById('regional');
+    
+    // Si ya está cargado, no cargar de nuevo
+    if (selectRegional.options.length > 1) return;
+    
+    // Verificar si Google Apps Script está disponible
+    if (!this.isGoogleAppsScript()) {
+      console.warn('⚠️ Google Apps Script no disponible. Usando datos de demostración.');
+      App.cargarRegionalesDemostration();
+      return;
+    }
+    
+    // Cargar regionales
+    google.script.run
+      .withSuccessHandler((result) => {
+        if (!result || !result.success || !result.data) {
+          console.warn('⚠️ Respuesta de regionales inválida/nula:', result);
+          App.cargarRegionalesDemostration();
+          return;
+        }
+        const regionales = result.data;
+        regionales.forEach(regional => {
+          const option = document.createElement('option');
+          option.value = regional;
+          option.textContent = regional;
+          selectRegional.appendChild(option);
+        });
+      })
+      .withFailureHandler((error) => {
+        console.error('Error cargando regionales:', error);
+        App.cargarRegionalesDemostration();
+      })
+      .obtenerRegionales();
+  },
+
+  cargarRegionalesDemostration() {
+    const selectRegional = document.getElementById('regional');
+    const regionales = [
+      'Regional 01 - Santo Domingo',
+      'Regional 02 - San Cristóbal',
+      'Regional 03 - La Romana',
+      'Regional 04 - San Pedro de Macorís',
+      'Regional 05 - Manila',
+      'Regional 06 - Moca',
+      'Regional 07 - Santiago',
+      'Regional 08 - La Vega',
+      'Regional 09 - Mao',
+      'Regional 10 - Salcedo',
+      'Regional 11 - Azua',
+      'Regional 12 - San Juan',
+      'Regional 13 - Barahona',
+      'Regional 14 - Dajabón',
+      'Regional 15 - Monte Plata',
+      'Regional 16 - Sánchez Ramírez',
+      'Regional 17 - Puerto Plata',
+      'Regional 18 - Independencia'
+    ];
+    
+    regionales.forEach(regional => {
+      const option = document.createElement('option');
+      option.value = regional;
+      option.textContent = regional;
+      selectRegional.appendChild(option);
+    });
+    
+    console.log('✅ Regionales de demostración cargadas');
+  },
+
+  cargarDistritosPorRegional() {
+    const regional = document.getElementById('regional').value;
+    const selectDistrito = document.getElementById('distrito');
+    
+    // Limpiar distritos
+    selectDistrito.innerHTML = '<option value="">-- Seleccionar Distrito --</option>';
+    
+    if (!regional) return;
+    
+    // Verificar si Google Apps Script está disponible
+    if (!this.isGoogleAppsScript()) {
+      console.warn('⚠️ Google Apps Script no disponible.');
+      return;
+    }
+    
+    // Llamar usando google.script.run
+    google.script.run
+      .withSuccessHandler((result) => {
+        if (result && result.success && result.data) {
+          result.data.forEach(distrito => {
+            const option = document.createElement('option');
+            option.value = distrito;
+            option.textContent = distrito;
+            selectDistrito.appendChild(option);
+          });
+        }
+      })
+      .withFailureHandler((error) => {
+        console.error('Error:', error);
+        alert('Error al cargar distritos');
+      })
+      .obtenerDistritosPorRegional(regional);
+  },
+
+  // ========== FILTRO CONGESTIÓN ==========
+
+  inicializarFiltroCongestion() {
+    console.log('✅ Inicializando filtro de congestión');
+
+    // Agregar event listeners a selectores (común para GAS y demo)
+    const selectRegional = document.getElementById('filterRegional');
+    const selectDistrito = document.getElementById('filterDistrito');
+    const selectCentro = document.getElementById('filterCentro');
+
+    const onRegionalChange = () => {
+      console.log('Regional cambió');
+      App.onFiltroChange();
+      App.aplicarFiltros();
+    };
+    const onDistritoChange = () => {
+      console.log('Distrito cambió');
+      App.onDistritoChange();
+      App.aplicarFiltros();
+    };
+    const onCentroChange = () => {
+      console.log('Centro cambió');
+      App.aplicarFiltros();
+    };
+
+    if (selectRegional) selectRegional.addEventListener('change', onRegionalChange);
+    if (selectDistrito) selectDistrito.addEventListener('change', onDistritoChange);
+    if (selectCentro) selectCentro.addEventListener('change', onCentroChange);
+
+    if (!App.isGoogleAppsScript()) {
+      console.warn('⚠️ Modo demostración - usando datos locales');
+      App.loadXlsxData()
+        .then(data => {
+          console.log('✅ Datos cargados desde XLSX local:', data.length, 'registros');
+          App.llenarSelectRegionalDemo();
+          App.cargarDatosConFiltros('', '', '');
+          App.cargarKPIInicioDemo();
+        })
+        .catch(err => {
+          console.warn('⚠️ No se pudo leer XLSX, usando datos de ejemplo:', err);
+          App.llenarSelectRegionalDemo();
+          App.cargarDatosConFiltros('', '', '');
+          App.cargarKPIInicioDemo();
+        });
+      return;
+    }
+
+    // Cargar regionales desde servidor
+    google.script.run
+      .withSuccessHandler((result) => {
+        console.log('[TEST] testBackend result:', result);
+      })
+      .withFailureHandler((error) => {
+        console.error('[TEST] testBackend error:', error);
+      })
+      .testBackend();
+
+    google.script.run
+      .withSuccessHandler((result) => {
+        console.log('✅ Regionales response completo:', JSON.stringify(result));
+        if (result && result.success && result.data && result.data.length > 0) {
+          selectRegional.innerHTML = '<option value="">-- Todas las regionales --</option>';
+          result.data.forEach(regional => {
+            const option = document.createElement('option');
+            option.value = regional;
+            option.textContent = regional;
+            selectRegional.appendChild(option);
+          });
+          console.log('✅ ' + result.data.length + ' regionales mostradas');
+          App.cargarDatosConFiltros('', '', '');
+        } else {
+          console.warn('⚠️ Respuesta inválida, cargando demo');
+          App.llenarSelectRegionalDemo();
+          App.cargarDatosConFiltros('', '', '');
+        }
+      })
+      .withFailureHandler((error) => {
+        console.error('❌ Error de llamada a obtenerRegionales:', error);
+        App.llenarSelectRegionalDemo();
+        App.cargarDatosConFiltros('', '', '');
+      })
+      .obtenerRegionales();
+  },
+
+  llenarSelectRegionalDemo() {
+    const selectRegional = document.getElementById('filterRegional');
+    const selectDistrito = document.getElementById('filterDistrito');
+    const selectCentro = document.getElementById('filterCentro');
+
+    if (!selectRegional || !selectDistrito || !selectCentro) return;
+
+    selectRegional.innerHTML = '<option value="">-- Todas las regionales --</option>';
+    selectDistrito.innerHTML = '<option value="">-- Todos los distritos --</option>';
+    selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+
+    const source = App.getDataSource();
+    const regionales = Array.from(new Set(source.map(d => d.Regional || d['Regional'] || d['regional']))).filter(v => v);
+    regionales.forEach(regional => {
+      const option = document.createElement('option');
+      option.value = regional;
+      option.textContent = regional;
+      selectRegional.appendChild(option);
+    });
+  },
+
+  onFiltroChange() {
+    const regional = document.getElementById('filterRegional').value;
+    const selectDistrito = document.getElementById('filterDistrito');
+    const selectCentro = document.getElementById('filterCentro');
+
+    if (!selectDistrito || !selectCentro) return;
+
+    if (!regional) {
+      selectDistrito.innerHTML = '<option value="">-- Todos los distritos --</option>';
+      selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+      return;
+    }
+
+    if (!App.isGoogleAppsScript()) {
+      const source = App.getDataSource();
+      const distritos = Array.from(new Set(source.filter(item => (item.Regional||item['Regional']||item['regional']) === regional).map(item => item.Distrito || item['Distrito'] || item['distrito']))).filter(v => v);
+      selectDistrito.innerHTML = '<option value="">-- Todos los distritos --</option>';
+      selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+      distritos.forEach(distrito => {
+        const option = document.createElement('option');
+        option.value = distrito;
+        option.textContent = distrito;
+        selectDistrito.appendChild(option);
+      });
+      return;
+    }
+
+    selectDistrito.innerHTML = '<option value="">Cargando distritos...</option>';
+    selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+
+    google.script.run
+      .withSuccessHandler((result) => {
+        selectDistrito.innerHTML = '<option value="">-- Todos los distritos --</option>';
+        if (!result || !result.success || !result.data) {
+          console.warn('⚠️ Respuesta de distritos inválida/nula:', result);
+          return;
+        }
+        if (result.data.length > 0) {
+          result.data.forEach(distrito => {
+            const option = document.createElement('option');
+            option.value = distrito;
+            option.textContent = distrito;
+            selectDistrito.appendChild(option);
+          });
+          console.log('✅ Distritos cargados: ' + result.data.length);
+        } else {
+          console.warn('⚠️ Sin distritos para ' + regional);
+        }
+      })
+      .withFailureHandler((error) => {
+        console.error('❌ Error distritos:', error);
+        selectDistrito.innerHTML = '<option value="">Error</option>';
+      })
+      .obtenerDistritosPorRegional(regional);
+  },
+
+  onDistritoChange() {
+    const regional = document.getElementById('filterRegional').value;
+    const distrito = document.getElementById('filterDistrito').value;
+    const selectCentro = document.getElementById('filterCentro');
+
+    if (!selectCentro) return;
+
+    if (!regional || !distrito) {
+      selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+      return;
+    }
+
+    if (!App.isGoogleAppsScript()) {
+      const source = App.getDataSource();
+      const centros = Array.from(new Set(source.filter(item => (item.Regional||item['Regional']||item['regional']) === regional && (item.Distrito||item['Distrito']||item['distrito']) === distrito).map(item => item['Centro Educativo'] || item['centro educativo'] || item['centro']))).filter(v => v);
+      selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+      centros.forEach(centro => {
+        const option = document.createElement('option');
+        option.value = centro;
+        option.textContent = centro;
+        selectCentro.appendChild(option);
+      });
+      return;
+    }
+
+    selectCentro.innerHTML = '<option value="">Cargando centros...</option>';
+
+    google.script.run
+      .withSuccessHandler((result) => {
+        selectCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+        if (!result || !result.success || !result.data) {
+          console.warn('⚠️ Respuesta de centros inválida/nula:', result);
+          return;
+        }
+        if (result.data.length > 0) {
+          result.data.forEach(centro => {
+            const option = document.createElement('option');
+            option.value = centro;
+            option.textContent = centro;
+            selectCentro.appendChild(option);
+          });
+          console.log('✅ Centros cargados: ' + result.data.length);
+        } else {
+          console.warn('⚠️ Sin centros');
+        }
+      })
+      .withFailureHandler((error) => {
+        console.error('❌ Error centros:', error);
+        selectCentro.innerHTML = '<option value="">Error</option>';
+      })
+      .obtenerCentrosPorDistrito(regional, distrito);
+  },
+
+  aplicarFiltros() {
+    const regional = document.getElementById('filterRegional').value;
+    const distrito = document.getElementById('filterDistrito').value;
+    const centro = document.getElementById('filterCentro').value;
+
+    console.log('Filtrar clickeado:', {regional, distrito, centro});
+    App.cargarDatosConFiltros(regional, distrito, centro);
+  },
+
+  limpiarFiltros() {
+    document.getElementById('filterRegional').value = '';
+    document.getElementById('filterDistrito').innerHTML = '<option value="">-- Todos los distritos --</option>';
+    document.getElementById('filterCentro').innerHTML = '<option value="">-- Todos los centros --</option>';
+    App.cerrarDetalleCentro();
+    App.cargarDatosConFiltros('', '', '');
+  },
+
+  filtrarDatosDemo(regional = '', distrito = '', centro = '') {
+    const source = App.getDataSource();
+    return source.filter(item => {
+      const reg = item.Regional || item.regional || '';
+      const dist = item.Distrito || item.distrito || '';
+      const cent = item['Centro Educativo'] || item['centro educativo'] || item.centro || '';
+      if (regional && reg !== regional) return false;
+      if (distrito && dist !== distrito) return false;
+      if (centro && cent !== centro) return false;
+      return true;
+    });
+  },
+
+  cargarDatosConFiltros(regional = '', distrito = '', centro = '') {
+    console.log('[cargarDatosConFiltros] Iniciado - regional:', regional, 'distrito:', distrito, 'centro:', centro);
+    
+    if (!App.isGoogleAppsScript()) {
+      console.log('[cargarDatosConFiltros] Modo DEMO (no GAS)');
+      const datos = App.filtrarDatosDemo(regional, distrito, centro);
+      App.actualizarDasboardCongestion(datos);
+      if (centro && datos.length === 1) {
+        App.mostrarDetalleCentro(datos[0]);
+      } else {
+        App.cerrarDetalleCentro();
+      }
+      return;
+    }
+
+    console.log('[cargarDatosConFiltros] Modo GOOGLE APPS SCRIPT - llamando a backend');
+    
+    google.script.run
+      .withSuccessHandler((result) => {
+        console.log('[SUCCESS HANDLER] Respuesta recibida');
+        console.log('[SUCCESS HANDLER] Tipo:', typeof result);
+        console.log('[SUCCESS HANDLER] Result:', result);
+        
+        if (result === null || result === undefined) {
+          console.error('[SUCCESS HANDLER] ❌ RESULTADO ES NULL/UNDEFINED');
+          App.actualizarDasboardCongestion([]);
+          App.cerrarDetalleCentro();
+          return;
+        }
+
+        if (!result.success) {
+          console.error('[SUCCESS HANDLER] ❌ result.success = false');
+          App.actualizarDasboardCongestion([]);
+          App.cerrarDetalleCentro();
+          return;
+        }
+
+        // PARSE JSON from backend
+        let headers = [];
+        let data = [];
+        
+        try {
+          if (result.headersJSON) {
+            headers = JSON.parse(result.headersJSON);
+            console.log('[SUCCESS HANDLER] Headers parseados:', headers.length);
+          }
+          if (result.dataJSON) {
+            data = JSON.parse(result.dataJSON);
+            console.log('[SUCCESS HANDLER] Data parseada:', data.length, 'filas');
+          }
+        } catch (parseError) {
+          console.error('[SUCCESS HANDLER] ❌ Error parseando JSON:', parseError);
+          App.actualizarDasboardCongestion([]);
+          App.cerrarDetalleCentro();
+          return;
+        }
+
+        if (!Array.isArray(data) || !Array.isArray(headers)) {
+          console.error('[SUCCESS HANDLER] ❌ Data o headers no son arrays');
+          App.actualizarDasboardCongestion([]);
+          App.cerrarDetalleCentro();
+          return;
+        }
+
+        console.log('[SUCCESS HANDLER] ✅ Datos válidos recibidos:', data.length, 'filas');
+        
+        // Convertir arrays a objetos
+        const dataObjects = data.map((row, idx) => {
+          const obj = {};
+          headers.forEach((header, headerIdx) => {
+            obj[header] = row[headerIdx];
+          });
+          if (idx === 0) {
+            console.log('  First row object:', obj);
+          }
+          return obj;
+        });
+
+        console.log('[SUCCESS HANDLER] ✅ Datos convertidos a objetos:', dataObjects.length);
+        App.actualizarDasboardCongestion(dataObjects);
+        
+        if (centro && dataObjects.length === 1) {
+          App.mostrarDetalleCentro(dataObjects[0]);
+        } else {
+          App.cerrarDetalleCentro();
+        }
+      })
+      .withFailureHandler((error) => {
+        console.error('[FAILURE HANDLER] ❌ Error completo:', error);
+        App.actualizarDasboardCongestion([]);
+        App.cerrarDetalleCentro();
+      })
+      .obtenerDatosConFiltros(regional, distrito, centro);
+    
+    console.log('[cargarDatosConFiltros] Llamada iniciada - esperando respuesta...');
+  },
+  
+  mostrarDetalleCentro(centro) {
+    const contenedor = document.getElementById('infoDetalleCentro');
+    contenedor.style.display = 'block';
+    
+    // LOG: Ver exactamente qué columnas están disponibles
+    console.log('=== DETALLE CENTRO - Columnas disponibles ===');
+    console.log('Todas las claves:', Object.keys(centro));
+    console.log('Objeto completo:', centro);
+    
+    // Función helper para formatear valores
+    const fmt = (val) => val || '-';
+    const fmtFecha = (val) => {
+      if (!val) return '-';
+      if (val instanceof Date) return val.toLocaleDateString('es-DO');
+      // Si es número (como 42909), intentar interpretarlo como serial de Excel
+      if (typeof val === 'number') {
+        const date = new Date((val - 25569) * 86400 * 1000); // Excel serial to date
+        return date.toLocaleDateString('es-DO');
+      }
+      return val.toString();
+    };
+    
+    // Función mejorada para buscar exactamente las columnas por nombre
+    const findExactColumn = (exactNames) => {
+      const keys = Object.keys(centro);
+      // Primero intenta encontrar un match exacto (case insensitive)
+      for (let exact of exactNames) {
+        const match = keys.find(k => k.toLowerCase().trim() === exact.toLowerCase().trim());
+        if (match) {
+          console.log('  ✓ Encontrado exacto "' + exact + '" como "' + match + '"');
+          return match;
+        }
+      }
+      console.log('  ✗ No encontrado exacto para:', exactNames);
+      return null;
+    };
+    
+    const findKeywords = (keywords, excludeKeywords = []) => {
+      const keys = Object.keys(centro);
+      const result = keys.find(k => {
+        const kLower = k.toLowerCase();
+        const hasAll = keywords.every(kw => kLower.includes(kw));
+        const hasNone = excludeKeywords.every(kw => !kLower.includes(kw));
+        return hasAll && hasNone;
+      });
+      if (result) {
+        console.log('  ✓ Encontrado por keywords:', keywords, '-> "' + result + '"');
+      }
+      return result;
+    };
+    
+    // Búsquedas específicas
+    console.log('Buscando: Código Centro');
+    const keyCodigoCentro = findExactColumn(['Código Centro']) || 
+                            findKeywords(['código', 'centro'], ['educativo']);
+    document.getElementById('det-codigoCentro').textContent = fmt(centro[keyCodigoCentro]);
+    
+    console.log('Buscando: Centro Educativo');
+    const keyCentroEducativo = findExactColumn(['Centro Educativo']) ||
+                               findKeywords(['centro', 'educativo'], ['código']);
+    console.log('  -> Valor:', centro[keyCentroEducativo]);
+    document.getElementById('det-centroEducativo').textContent = fmt(centro[keyCentroEducativo]);
+    
+    console.log('Buscando: Fecha Firma del Convenio');
+    const keyFechaFirma = findExactColumn(['Fecha Firma del Convenio']) ||
+                          findKeywords(['fecha', 'firma', 'convenio']);
+    document.getElementById('det-fechaFirma').textContent = fmtFecha(centro[keyFechaFirma]);
+    
+    console.log('Buscando: Fecha Vencimiento del Convenio');
+    const keyFechaVencimiento = findExactColumn(['Fecha Vencimiento del Convenio']) ||
+                                findKeywords(['fecha', 'vencimiento', 'convenio']);
+    document.getElementById('det-fechaVencimiento').textContent = fmtFecha(centro[keyFechaVencimiento]);
+    
+    // Resto de columnas
+    document.getElementById('det-codigoPlantel').textContent = fmt(
+      centro[findExactColumn(['Código Plantel'])] ||
+      centro[findKeywords(['código', 'plantel'])] || centro[findKeywords(['codigo', 'plantel'])]
+    );
+    document.getElementById('det-institucion').textContent = fmt(
+      centro[findExactColumn(['Institución'])] || 
+      centro[findKeywords(['institución'])] || centro[findKeywords(['institucion'])]
+    );
+    document.getElementById('det-noConvenio').textContent = fmt(
+      centro[findExactColumn(['No. Convenio'])] || 
+      centro[findKeywords(['no.', 'convenio'])] || centro[findKeywords(['no', 'convenio'])]
+    );
+    document.getElementById('det-matriculaActual').textContent = fmt(
+      centro[findKeywords(['matrícula', 'actual'])] || centro[findKeywords(['matricula', 'actual'])]
+    );
+    document.getElementById('det-cantidadDocente').textContent = fmt(
+      centro[findKeywords(['cantidad', 'docente'])] || centro[findKeywords(['personal', 'docente'])]
+    );
+    document.getElementById('det-cantidadAdmin').textContent = fmt(
+      centro[findKeywords(['cantidad', 'admin'])] || centro[findKeywords(['personal', 'admin'])]
+    );
+    document.getElementById('det-deficitPersonal').textContent = fmt(
+      centro[findKeywords(['déficit'])] || centro[findKeywords(['deficit'])]
+    );
+    document.getElementById('det-tanda').textContent = fmt(centro[findKeywords(['tanda'])]);
+    document.getElementById('det-unidadOperativa').textContent = fmt(centro[findKeywords(['unidad', 'operativa'])]);
+    document.getElementById('det-niveles').textContent = fmt(centro[findKeywords(['niveles'])]);
+    document.getElementById('det-situacion').textContent = fmt(
+      centro[findKeywords(['situación'])] || centro[findKeywords(['situacion'])]
+    );
+    document.getElementById('det-status').textContent = fmt(centro[findKeywords(['status'])]);
+    
+    // Scroll suave al contenedor
+    contenedor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  },
+  
+  cerrarDetalleCentro() {
+    document.getElementById('infoDetalleCentro').style.display = 'none';
+  },
+  
+  // Detecta dinámicamente la clave de una columna en los objetos de datos
+  findKey(obj, keywords) {
+    return Object.keys(obj).find(k => keywords.every(kw => k.toLowerCase().includes(kw))) || null;
+  },
+
+  actualizarDasboardCongestion(datos) {
+    if (!datos.length) return;
+    const sample = datos[0];
+    const kMatricula = App.findKey(sample, ['matr']) || App.findKey(sample, ['matricula']);
+    const kDocentes = App.findKey(sample, ['nomina', 'docente']) || App.findKey(sample, ['docente']);
+    const kAdmin = App.findKey(sample, ['nomina', 'admin']) || App.findKey(sample, ['admin']);
+    const kPresDoc = App.findKey(sample, ['presupuesto', 'docente']);
+    const kPresAdmin = App.findKey(sample, ['presupuesto', 'admin']);
+    const kPresTotal = App.findKey(sample, ['total', 'general']) || App.findKey(sample, ['total', 'presupuesto']);
+    const kRegional = App.findKey(sample, ['regional']);
+    const kDistrito = App.findKey(sample, ['distrito']);
+    const kLevel = App.findKey(sample, ['nivel']) || App.findKey(sample, ['niveles']);
+    const kInicial = App.findKey(sample, ['inicial']);
+    const kPrimaria = App.findKey(sample, ['primaria']);
+    const kSecundaria = App.findKey(sample, ['secund']);
+
+    const totalCentros = datos.length;
+    let totalMatricula = 0;
+    let totalDocentes = 0;
+    let totalAdmin = 0;
+    let totalInicial = 0;
+    let totalPrimaria = 0;
+    let totalSecundaria = 0;
+    let totalPresDoc = 0;
+    let totalPresAdmin = 0;
+    let totalPresTotal = 0;
+
+    datos.forEach(d => {
+      const mat = kMatricula ? parseFloat(d[kMatricula]) || 0 : 0;
+      totalMatricula += mat;
+      totalDocentes += kDocentes ? (parseFloat(d[kDocentes]) || 0) : 0;
+      totalAdmin += kAdmin ? (parseFloat(d[kAdmin]) || 0) : 0;
+
+      if (kPresDoc) totalPresDoc += parseFloat(d[kPresDoc] || 0) || 0;
+      if (kPresAdmin) totalPresAdmin += parseFloat(d[kPresAdmin] || 0) || 0;
+      if (kPresTotal) totalPresTotal += parseFloat(d[kPresTotal] || 0) || 0;
+
+      if (kInicial || kPrimaria || kSecundaria) {
+        if (kInicial) totalInicial += parseFloat(d[kInicial] || 0) || 0;
+        if (kPrimaria) totalPrimaria += parseFloat(d[kPrimaria] || 0) || 0;
+        if (kSecundaria) totalSecundaria += parseFloat(d[kSecundaria] || 0) || 0;
+      } else if (kLevel && mat > 0) {
+        const levelValue = String(d[kLevel]).toLowerCase().trim();
+        if (levelValue.includes('inicial')) totalInicial += mat;
+        else if (levelValue.includes('primaria')) totalPrimaria += mat;
+        else if (levelValue.includes('secundaria')) totalSecundaria += mat;
+      }
+    });
+
+    // Fallback: si no hay valores directos de nivel, pero hay medidas por sello directo, ya definida arriba
+    if (kInicial && !totalInicial) totalInicial = datos.reduce((s, d) => s + (parseFloat(d[kInicial] || 0) || 0), 0);
+    if (kPrimaria && !totalPrimaria) totalPrimaria = datos.reduce((s, d) => s + (parseFloat(d[kPrimaria] || 0) || 0), 0);
+    if (kSecundaria && !totalSecundaria) totalSecundaria = datos.reduce((s, d) => s + (parseFloat(d[kSecundaria] || 0) || 0), 0);
+    // Actualizar KPI cards de congestión
+    const fmt = n => Math.round(n).toLocaleString('es-DO');
+    const fmtMoney = n => 'RD$' + Math.round(n).toLocaleString('es-DO');
+    
+    // Función auxiliar para actualizar elemento si existe
+    const updateElement = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    
+    updateElement('ckpi-centros', fmt(totalCentros));
+    updateElement('ckpi-matricula', fmt(totalMatricula));
+    updateElement('ckpi-docentes', fmt(totalDocentes));
+    updateElement('ckpi-admin', fmt(totalAdmin));
+    updateElement('ckpi-personal', fmt(totalDocentes + totalAdmin));
+    updateElement('ckpi-pres-doc', fmtMoney(totalPresDoc));
+    updateElement('ckpi-pres-admin', fmtMoney(totalPresAdmin));
+    updateElement('ckpi-pres-total', fmtMoney(totalPresTotal));
+
+    // Contar por nivel educativo (matrícula)
+    const porNivel = {};
+    if (kInicial || kPrimaria || kSecundaria) {
+      if (kInicial && totalInicial > 0) porNivel['Inicial'] = totalInicial;
+      if (kPrimaria && totalPrimaria > 0) porNivel['Primaria'] = totalPrimaria;
+      if (kSecundaria && totalSecundaria > 0) porNivel['Secundaria'] = totalSecundaria;
+    }
+
+    // Docentes vs Administrativos por distrito
+    const porDistritoDoc = {}, porDistritoAdmin = {};
+    datos.forEach(d => {
+      const dist = (kDistrito && d[kDistrito]) ? d[kDistrito].toString().trim() : 'Sin especificar';
+      porDistritoDoc[dist] = (porDistritoDoc[dist] || 0) + (parseFloat(d[kDocentes]) || 0);
+      porDistritoAdmin[dist] = (porDistritoAdmin[dist] || 0) + (parseFloat(d[kAdmin]) || 0);
+    });
+
+    // Presupuesto por regional
+    const presupuestoPorRegional = {};
+    datos.forEach(d => {
+      const reg = (kRegional && d[kRegional]) ? d[kRegional].toString().trim() : 'Sin especificar';
+      presupuestoPorRegional[reg] = (presupuestoPorRegional[reg] || 0) + (parseFloat(d[kPresTotal]) || 0);
+    });
+    
+    // Gráfico 1: Matrícula por Nivel Educativo
+    if (App.chartCongestion1) App.chartCongestion1.destroy();
+    const ctx1 = document.getElementById('chart1');
+    if (ctx1 && Object.keys(porNivel).length > 0) {
+      App.chartCongestion1 = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(porNivel),
+          datasets: [{ data: Object.values(porNivel),
+            backgroundColor: ['#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444'],
+            borderColor: '#ffffff', borderWidth: 2 }]
+        },
+        options: { responsive: true, plugins: {
+          legend: { position: 'bottom' },
+          title: { display: true, text: 'Matrícula por Nivel Educativo' }
+        }}
+      });
+    }
+
+    // Gráfico 2: Nómina Docente y Administrativa por Distrito
+    if (App.chartCongestion2) App.chartCongestion2.destroy();
+    const ctx2 = document.getElementById('chart2');
+    if (ctx2 && Object.keys(porDistritoDoc).length > 0) {
+      const labels2 = Object.keys(porDistritoDoc).slice(0, 10); // Top 10
+      App.chartCongestion2 = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: labels2,
+          datasets: [
+            { label: 'Docentes', data: labels2.map(l => porDistritoDoc[l] || 0),
+              backgroundColor: '#3b82f6', borderRadius: 6 },
+            { label: 'Administrativos', data: labels2.map(l => porDistritoAdmin[l] || 0),
+              backgroundColor: '#f59e0b', borderRadius: 6 }
+          ]
+        },
+        options: { indexAxis: 'y', responsive: true, plugins: {
+          legend: { position: 'bottom' },
+          title: { display: true, text: 'Nómina por Distrito (Top 10)' }
+        }}
+      });
+    }
+
+    // Gráfico 3: Presupuesto Total por Regional
+    if (App.chartCongestion3) App.chartCongestion3.destroy();
+    const ctx3 = document.getElementById('chart3');
+    if (ctx3 && Object.keys(presupuestoPorRegional).length > 0) {
+      App.chartCongestion3 = new Chart(ctx3, {
+        type: 'pie',
+        data: {
+          labels: Object.keys(presupuestoPorRegional),
+          datasets: [{ data: Object.values(presupuestoPorRegional),
+            backgroundColor: ['#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#ec4899','#6366f1','#14b8a6','#f97316','#6b7280'],
+            borderColor: '#ffffff', borderWidth: 2 }]
+        },
+        options: { responsive: true, plugins: {
+          legend: { position: 'right' },
+          title: { display: true, text: 'Presupuesto Total por Regional' }
+        }}
+      });
+    }
+
+    // LLENAR TABLA RESUMEN REGIONAL
+    App.llenarTablaResumenRegional(datos);
+
+    // LLENAR TABLA CON TODOS LOS DATOS
+    App.llenarTablaDatos(datos);
+  },
+  
+  llenarTablaResumenRegional(datos) {
+    const tablaBody = document.getElementById('tablaResumenBody');
+    if (!tablaBody || !datos.length) return;
+
+    const sample = datos[0];
+    const kRegional = App.findKey(sample, ['regional']);
+    const kMatricula = App.findKey(sample, ['matr']) || App.findKey(sample, ['matricula']);
+    const kDocentes = App.findKey(sample, ['nomina', 'docente']) || App.findKey(sample, ['docente']);
+    const kAdmin = App.findKey(sample, ['nomina', 'admin']) || App.findKey(sample, ['admin']);
+    const kPresTotal = App.findKey(sample, ['total', 'general']) || App.findKey(sample, ['total', 'presupuesto']);
+
+    // Agrupar datos por regional
+    const porRegional = {};
+    datos.forEach(d => {
+      const reg = (kRegional && d[kRegional]) ? d[kRegional].toString().trim() : 'Sin especificar';
+      if (!porRegional[reg]) {
+        porRegional[reg] = { centros: 0, matricula: 0, docentes: 0, admin: 0, presupuesto: 0 };
+      }
+      porRegional[reg].centros += 1;
+      porRegional[reg].matricula += parseFloat(d[kMatricula]) || 0;
+      porRegional[reg].docentes += parseFloat(d[kDocentes]) || 0;
+      porRegional[reg].admin += parseFloat(d[kAdmin]) || 0;
+      porRegional[reg].presupuesto += parseFloat(d[kPresTotal]) || 0;
+    });
+
+    const fmt = n => Math.round(n).toLocaleString('es-DO');
+    const fmtMoney = n => 'RD$' + Math.round(n).toLocaleString('es-DO');
+
+    const filas = Object.entries(porRegional).map(([regional, stats]) => `
+      <tr style="border-bottom: 1px solid #e5e7eb;">
+        <td style="padding: 12px; border-right: 1px solid #e5e7eb; font-weight: 500; color: #1f2937;">${regional}</td>
+        <td style="padding: 12px; text-align: center; border-right: 1px solid #e5e7eb; color: #374151;">${fmt(stats.centros)}</td>
+        <td style="padding: 12px; text-align: center; border-right: 1px solid #e5e7eb; color: #374151;">${fmt(stats.matricula)}</td>
+        <td style="padding: 12px; text-align: center; border-right: 1px solid #e5e7eb; color: #374151;">${fmt(stats.docentes)}</td>
+        <td style="padding: 12px; text-align: center; border-right: 1px solid #e5e7eb; color: #374151;">${fmt(stats.admin)}</td>
+        <td style="padding: 12px; text-align: center; color: #10b981; font-weight: 500;">${fmtMoney(stats.presupuesto)}</td>
+      </tr>
+    `).join('');
+
+    tablaBody.innerHTML = filas || '<tr><td colspan="6" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar.</td></tr>';
+  },
+  
+  llenarTablaDatos(datos) {
+    const tablaBody = document.getElementById('tablaBody');
+    if (!tablaBody) return;
+    
+    if (!datos.length) {
+      tablaBody.innerHTML = '<tr><td colspan="18" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar.</td></tr>';
+      return;
+    }
+
+    const sample = datos[0];
+    console.log('Claves disponibles en datos:', Object.keys(sample));
+    
+    // Detectar claves con términos exactos (todos deben estar presentes)
+    const findExactKey = (terms) => {
+      const keys = Object.keys(sample);
+      for (const key of keys) {
+        const keyLower = key.toLowerCase();
+        if (terms.every(t => keyLower.includes(t.toLowerCase()))) return key;
+      }
+      return null;
+    };
+    
+    // Detectar claves
+    const kRegional = App.findKey(sample, ['regional']);
+    const kDistrito = App.findKey(sample, ['distrito']);
+    const kCodigoCentro = App.findKey(sample, ['código', 'centro']) || App.findKey(sample, ['codigo', 'centro']);
+    const kCentro = App.findKey(sample, ['centro', 'educativo']) || App.findKey(sample, ['centro educativo']);
+    const kInstitucion = App.findKey(sample, ['institución']) || App.findKey(sample, ['institucion']);
+    const kConvenio = App.findKey(sample, ['no.', 'convenio']) || App.findKey(sample, ['no', 'convenio']) || App.findKey(sample, ['convenio']);
+    const kCodigoPlantel = App.findKey(sample, ['código', 'plantel']) || App.findKey(sample, ['codigo', 'plantel']);
+    const kFechaFirma = App.findKey(sample, ['fecha', 'firma']);
+    const kFechaVencimiento = App.findKey(sample, ['fecha', 'vencimiento']);
+    const kMatricula = App.findKey(sample, ['matrícula']) || App.findKey(sample, ['matricula']);
+    const kDocentes = App.findKey(sample, ['nómina', 'docente']) || App.findKey(sample, ['nomina', 'docente']) || App.findKey(sample, ['docente']);
+    const kAdmin = App.findKey(sample, ['nómina', 'admin']) || App.findKey(sample, ['nomina', 'admin']) || App.findKey(sample, ['admin']);
+    const kDeficit = App.findKey(sample, ['déficit']) || App.findKey(sample, ['deficit']);
+    const kTanda = App.findKey(sample, ['tanda']);
+    const kUnidadOp = App.findKey(sample, ['unidad', 'operativa']);
+    const kNiveles = App.findKey(sample, ['nivel']);
+    const kSituacion = App.findKey(sample, ['situación']) || App.findKey(sample, ['situacion']);
+    const kStatus = App.findKey(sample, ['status']) || App.findKey(sample, ['estado']);
+
+    const filas = datos.map(d => {
+      const fmt = v => v ? v.toString().trim() : '-';
+      const fmtNum = v => v ? Math.round(parseFloat(v)).toLocaleString('es-DO') : '-';
+      const fmtFecha = v => {
+        if (!v) return '-';
+        if (v instanceof Date) return v.toLocaleDateString('es-DO');
+        return fmt(v);
+      };
+      
+      return `
+        <tr style="border-bottom: 1px solid #e5e7eb;">
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kRegional])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kDistrito])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kCodigoCentro])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kCentro])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kInstitucion])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kConvenio])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kCodigoPlantel])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmtFecha(d[kFechaFirma])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmtFecha(d[kFechaVencimiento])}</td>
+          <td style="padding: 10px 12px; text-align: center; border-right: 1px solid #e5e7eb; font-weight: 500; color: #1f2937; font-size: 13px;">${fmtNum(d[kMatricula])}</td>
+          <td style="padding: 10px 12px; text-align: center; border-right: 1px solid #e5e7eb; font-weight: 500; color: #1f2937; font-size: 13px;">${fmtNum(d[kDocentes])}</td>
+          <td style="padding: 10px 12px; text-align: center; border-right: 1px solid #e5e7eb; font-weight: 500; color: #1f2937; font-size: 13px;">${fmtNum(d[kAdmin])}</td>
+          <td style="padding: 10px 12px; text-align: center; border-right: 1px solid #e5e7eb; font-weight: 500; color: #ef4444; font-size: 13px;">${fmtNum(d[kDeficit])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kTanda])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kUnidadOp])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kNiveles])}</td>
+          <td style="padding: 10px 12px; border-right: 1px solid #e5e7eb; font-size: 13px;">${fmt(d[kSituacion])}</td>
+          <td style="padding: 10px 12px; font-size: 13px;">${fmt(d[kStatus])}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tablaBody.innerHTML = filas;
+    console.log(`Tabla actualizada con ${datos.length} registros`);
+  },
+  
+  cargarDatosDemo() {
+    App.actualizarDasboardCongestion(App.demoData);
+    App.cargarKPIInicioDemo();
+  },
+
+  cargarKPIInicio() {
+    console.log('🔄 Iniciando carga de KPI INICIO...');
+    
+    // Verificar si estamos en ambiente local o Google Apps Script
+    if (!App.isGoogleAppsScript()) {
+      console.log('ℹ️ Modo local - calculando desde datos XLSX...');
+      App.cargarKPIInicioLocalmente();
+      return;
+    }
+    
+    // Si está disponible Google Apps Script, intentar llamar backend
+    google.script.run
+      .withSuccessHandler((result) => {
+        console.log('✓ Respuesta del backend recibida:', result);
+        
+        if (result.success && result.indicadores) {
+          console.log('✓ Datos válidos recibidos desde LISTADO_GENERAL');
+          App.procesarIndicadoresInicio(result.indicadores);
+        } else {
+          console.warn('⚠ Sin datos del backend, usando DEMO:', result.message);
+          App.cargarKPIInicioDemo();
+        }
+      })
+      .withFailureHandler((error) => {
+        console.error('❌ Error comunicación backend:', error);
+        console.warn('⚠ Fallback a datos DEMO');
+        App.cargarKPIInicioDemo();
+      })
+      .obtenerInfoDashboardInicio();
+  },
+
+  procesarIndicadoresInicio(ind) {
+    const fmt = n => Math.round(n).toLocaleString('es-DO');
+    
+    // Actualizar cards principales
+    document.getElementById('kpi-centros').textContent = fmt(ind.totalCentros);
+    document.getElementById('kpi-docentes').textContent = fmt(ind.totalDocentes);
+    document.getElementById('kpi-admin').textContent = fmt(ind.totalAdministrativos);
+    document.getElementById('kpi-matricula').textContent = fmt(ind.totalMatricula);
+    document.getElementById('kpi-unidades').textContent = Object.keys(ind.unidadesDesglose).length;
+    document.getElementById('kpi-niveles').textContent = Object.keys(ind.nivelesDesglose).length;
+    
+    // Llenar tabla de niveles
+    App.llenarTablaNiveles(ind.nivelesDesglose);
+    
+    // Llenar tabla de unidades operativas
+    App.llenarTablaUnidades(ind.unidadesDesglose);
+    
+    console.log('✓ Indicadores INICIO actualizados correctamente');
+  },
+
+  cargarKPIInicioLocalmente() {
+    console.log('📊 Cargando datos reales del XLSX...');
+    
+    // Intentar cargar el XLSX real
+    App.loadXlsxData()
+      .then((loadedData) => {
+        console.log('✅ XLSX cargado exitosamente');
+        console.log(`📋 Cantidad de registros cargados: ${loadedData.length}`);
+        if (loadedData.length > 0) {
+          console.log('🔍 Primer registro completo:', loadedData[0]);
+          console.log('🔍 Último registro completo:', loadedData[loadedData.length - 1]);
+        }
+        App.calcularIndicadoresInicio();
+      })
+      .catch(err => {
+        console.warn('⚠️ No se pudo cargar XLSX:', err.message);
+        console.log('📊 Intentando usar App.localData si existe...');
+        if (App.localData && App.localData.length > 0) {
+          console.log(`📋 App.localData tiene ${App.localData.length} registros`);
+          App.calcularIndicadoresInicio();
+        } else {
+          console.warn('⚠️ App.localData vacío, usando fallback DEMO');
+          App.cargarKPIInicioDemo();
+        }
+      });
+  },
+
+  calcularIndicadoresInicio() {
+    // Usar getDataSource() que prefiere localData si existe
+    const data = App.getDataSource() || [];
+    
+    if (data.length === 0) {
+      console.warn('⚠️ Sin datos en getDataSource()');
+      console.warn('⚠️ App.localData:', App.localData);
+      console.warn('⚠️ App.demoData length:', App.demoData.length);
+      App.cargarKPIInicioDemo();
+      return;
+    }
+
+    console.log(`📊 ========== INICIANDO CÁLCULO DE INDICADORES ==========`);
+    console.log(`📊 Total de registros a procesar: ${data.length}`);
+    const firstRow = data[0];
+    console.log('🔍 PRIMER REGISTRO:', JSON.stringify(firstRow, null, 2));
+
+    // Detectar claves reales en los datos
+    const keysInData = Object.keys(firstRow);
+    console.log('🔑 CLAVES DISPONIBLES EN DATOS:', keysInData);
+
+    // Buscar claves de campos críticos
+    const keyMatricula = keysInData.find(k => 
+      ['matrícula', 'matricula', 'enrollment', 'alumnos'].some(term => k.toLowerCase().includes(term))
+    ) || 'Matrícula';
+
+    const keyDocentes = keysInData.find(k => 
+      ['docente', 'profesor', 'teacher', 'nómina docente'].some(term => k.toLowerCase().includes(term))
+    ) || 'Docentes';
+
+    const keyAdmin = keysInData.find(k => 
+      ['admin', 'administrativ', 'staff', 'nómina administrativ'].some(term => k.toLowerCase().includes(term))
+    ) || 'Admin';
+
+    const keyNiveles = keysInData.find(k => 
+      ['nivel', 'education level'].some(term => k.toLowerCase().includes(term))
+    ) || 'Niveles';
+
+    const keyUnidad = keysInData.find(k => 
+      ['unidad', 'operativa', 'unit'].some(term => k.toLowerCase().includes(term))
+    ) || 'Unidad Operativa';
+
+    const keyInstitucion = keysInData.find(k => 
+      ['institución', 'institucion', 'centro', 'name'].some(term => k.toLowerCase().includes(term))
+    ) || 'Institución';
+
+    console.log(`
+🔍 CLAVES DETECTADAS:
+   ├─ Matrícula: "${keyMatricula}"
+   ├─ Docentes: "${keyDocentes}"
+   ├─ Admin: "${keyAdmin}"
+   ├─ Niveles: "${keyNiveles}"
+   ├─ Unidad Operativa: "${keyUnidad}"
+   └─ Institución: "${keyInstitucion}"`);
+
+    // DEBUG: Mostrar primeros 10 registros con valores
+    console.log('📋 PRIMEROS 10 REGISTROS (valores usados para cálculo):');
+    data.slice(0, 10).forEach((d, idx) => {
+      console.log(`  [${idx}] Centro: "${d[keyInstitucion]}", Matrícula: ${d[keyMatricula]}, Docentes: ${d[keyDocentes]}, Admin: ${d[keyAdmin]}, Nivel: "${d[keyNiveles]}", Unidad: "${d[keyUnidad]}"`);
+    });
+
+    // Calcular totales desde datos REALES
+    const totalCentros = data.length;
+    const totalesDetallados = {
+      centros: [],
+      matricula: [],
+      docentes: [],
+      admin: []
+    };
+
+    data.forEach((d, idx) => {
+      totalesDetallados.centros.push(1);
+      const mat = parseFloat(d[keyMatricula] || 0) || 0;
+      const doc = parseFloat(d[keyDocentes] || 0) || 0;
+      const adm = parseFloat(d[keyAdmin] || 0) || 0;
+      totalesDetallados.matricula.push(mat);
+      totalesDetallados.docentes.push(doc);
+      totalesDetallados.admin.push(adm);
+    });
+
+    const totalMatricula = totalesDetallados.matricula.reduce((a, b) => a + b, 0);
+    const totalDocentes = totalesDetallados.docentes.reduce((a, b) => a + b, 0);
+    const totalAdmin = totalesDetallados.admin.reduce((a, b) => a + b, 0);
+    
+    console.log(`
+📈 TOTALES CALCULADOS:
+   ├─ Total Centros: ${totalCentros}
+   ├─ Total Matrícula: ${totalMatricula} (valores: ${totalesDetallados.matricula.join(', ')})
+   ├─ Total Docentes: ${totalDocentes} (valores: ${totalesDetallados.docentes.join(', ')})
+   └─ Total Admin: ${totalAdmin} (valores: ${totalesDetallados.admin.join(', ')})`);
+
+    // Desglose de niveles educativos
+    const nivelesDesglose = {};
+    data.forEach(d => {
+      const nivel = (d[keyNiveles] || 'Sin especificar').toString().toLowerCase().trim();
+      nivelesDesglose[nivel] = (nivelesDesglose[nivel] || 0) + 1;
+    });
+
+    // Desglose de unidades operativas
+    const unidadesDesglose = {};
+    data.forEach(d => {
+      const unidad = (d[keyUnidad] || 'Sin especificar').toString().trim();
+      if (!unidadesDesglose[unidad]) {
+        unidadesDesglose[unidad] = { centros: 0, instituciones: new Set() };
+      }
+      unidadesDesglose[unidad].centros++;
+      const institucion = (d[keyInstitucion] || 'Sin especificar').toString().trim();
+      unidadesDesglose[unidad].instituciones.add(institucion);
+    });
+
+    // Convertir Set a Array para unidades
+    Object.keys(unidadesDesglose).forEach(key => {
+      unidadesDesglose[key].instituciones = Array.from(unidadesDesglose[key].instituciones);
+    });
+
+    console.log(`
+📚 DESGLOSE DE NIVELES:`, nivelesDesglose);
+    console.log(`🏢 DESGLOSE DE UNIDADES:`, unidadesDesglose);
+
+    // Crear objeto con indicadores
+    const ind = {
+      totalCentros,
+      totalMatricula,
+      totalDocentes,
+      totalAdministrativos: totalAdmin,
+      totalPersonal: totalDocentes + totalAdmin,
+      nivelesDesglose,
+      unidadesDesglose
+    };
+    
+    console.log('✅ ========== INDICADORES INICIO FINALES ==========');
+    console.log(JSON.stringify(ind, null, 2));
+    App.procesarIndicadoresInicio(ind);
+  },
+
+  cargarKPIInicioDemo() {
+    const data = App.demoData;
+    const totalCentros = data.length;
+    const totalMatricula = data.reduce((sum, d) => sum + (parseFloat(d.Matrícula || d.Matricula || 0) || 0), 0);
+    const totalDocentes = data.reduce((sum, d) => sum + (parseFloat(d.Docentes || d['Nómina Docente'] || 0) || 0), 0);
+    const totalAdmin = data.reduce((sum, d) => sum + (parseFloat(d.Admin || d['Nómina Administrativa'] || 0) || 0), 0);
+    
+    // Desglose de niveles
+    const nivelesDesglose = {};
+    data.forEach(d => {
+      const nivel = (d.Niveles || 'Sin especificar').toLowerCase().trim();
+      nivelesDesglose[nivel] = (nivelesDesglose[nivel] || 0) + 1;
+    });
+    
+    // Desglose de unidades operativas
+    const unidadesDesglose = {};
+    data.forEach(d => {
+      const unidad = d['Unidad Operativa'] || 'Sin especificar';
+      if (!unidadesDesglose[unidad]) {
+        unidadesDesglose[unidad] = { centros: 0, instituciones: [] };
+      }
+      unidadesDesglose[unidad].centros++;
+      const institucion = d.Institución || d.Institucion || 'Sin especificar';
+      if (!unidadesDesglose[unidad].instituciones.includes(institucion)) {
+        unidadesDesglose[unidad].instituciones.push(institucion);
+      }
+    });
+
+    console.warn('⚠️ USANDO DATOS DEMO (no está consultando backend)');
+    console.log('Datos demo:', { totalCentros, totalMatricula, totalDocentes, totalAdmin, nivelesDesglose, unidadesDesglose });
+
+    const ind = {
+      totalCentros,
+      totalMatricula,
+      totalDocentes,
+      totalAdministrativos: totalAdmin,
+      totalPersonal: totalDocentes + totalAdmin,
+      nivelesDesglose,
+      unidadesDesglose
+    };
+    
+    App.procesarIndicadoresInicio(ind);
+  },
+
+  llenarTablaNiveles(nivelesDesglose) {
+    const tbody = document.getElementById('tablaNivelesBody');
+    if (!tbody) return;
+    
+    if (!nivelesDesglose || Object.keys(nivelesDesglose).length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar.</td></tr>';
+      return;
+    }
+    
+    const fmt = n => Math.round(n).toLocaleString('es-DO');
+    const filas = Object.entries(nivelesDesglose)
+      .sort((a, b) => b[1] - a[1])
+      .map(([nivel, cantidad]) => `
+        <tr style="border-bottom: 1px solid #e5e7eb;">
+          <td style="padding: 12px; border-right: 1px solid #e5e7eb; font-weight: 500; text-transform: capitalize; color: #1f2937;">${nivel}</td>
+          <td style="padding: 12px; text-align: center; color: #374151; font-weight: 500;">${fmt(cantidad)}</td>
+        </tr>
+      `).join('');
+    
+    tbody.innerHTML = filas;
+  },
+
+  llenarTablaUnidades(unidadesDesglose) {
+    const tbody = document.getElementById('tablaUnidadesBody');
+    if (!tbody) return;
+    
+    if (!unidadesDesglose || Object.keys(unidadesDesglose).length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar.</td></tr>';
+      return;
+    }
+    
+    const fmt = n => Math.round(n).toLocaleString('es-DO');
+    const filas = Object.entries(unidadesDesglose)
+      .sort((a, b) => b[1].centros - a[1].centros)
+      .map(([unidad, data]) => `
+        <tr style="border-bottom: 1px solid #e5e7eb;">
+          <td style="padding: 12px; border-right: 1px solid #e5e7eb; font-weight: 500; color: #1f2937;">${unidad}</td>
+          <td style="padding: 12px; text-align: center; border-right: 1px solid #e5e7eb; color: #374151; font-weight: 500;">${fmt(data.centros)}</td>
+          <td style="padding: 12px; color: #6b7280; font-size: 12px;">${data.instituciones.join(', ')}</td>
+        </tr>
+      `).join('');
+    
+    tbody.innerHTML = filas;
+  }};
+
+// ========== FORMULARIO SUBMIT ==========
+document.getElementById('formConvenio').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const regional = document.getElementById('regional').value;
+  if (!regional) { alert('⚠️ Debe seleccionar una Regional'); return; }
+  if (!App.isGoogleAppsScript()) {
+    alert('⚠️ Accede a través de Google Apps Script para guardar datos.'); return;
+  }
+  const formData = {
+    codigo: document.getElementById('codigo').value,
+    nombreInstitucion: document.getElementById('nombreInstitucion').value,
+    regional,
+    distrito: document.getElementById('distrito').value,
+    nivelEducativo: document.getElementById('nivelEducativo').value,
+    modalidad: document.getElementById('modalidad').value,
+    matricula: parseInt(document.getElementById('matricula').value) || 0,
+    docentesNomina: parseInt(document.getElementById('docentesNomina').value) || 0,
+    adminNomina: parseInt(document.getElementById('adminNomina').value) || 0,
+    fechaInicio: document.getElementById('fechaInicio').value,
+    centroEducativo: document.getElementById('centroEducativo').value || '',
+    descripcion: document.getElementById('descripcion').value
+  };
+  if (formData.matricula < 10) { alert('⚠️ La matrícula debe ser mínimo 10 estudiantes'); return; }
+  const submitBtn = this.querySelector('button[type="submit"]');
+  const originalText = submitBtn.innerHTML;
+  submitBtn.innerHTML = '⏳ Guardando...';
+  submitBtn.disabled = true;
+  google.script.run
+    .withSuccessHandler(function(result) {
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+      if (result.success) {
+        alert('✓ Convenio registrado\nCódigo: ' + result.codigo + '\nFecha: ' + result.timestamp);
+        document.getElementById('formConvenio').reset();
+        document.getElementById('regional').innerHTML = '<option value="">-- Seleccionar Regional --</option>';
+      } else {
+        alert('✗ Error: ' + result.message);
+      }
+    })
+    .withFailureHandler(function(error) {
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+      alert('✗ Error de conexión: ' + error);
+    })
+    .guardarConvenio(formData);
+});
+
+// ========== INIT ==========
+function initTheme() {
+  const saved = localStorage.getItem('theme') || 'light';
+  if (saved === 'dark') {
+    document.body.classList.add('dark-mode');
+    document.getElementById('themeIcon').textContent = '☀️';
+  }
+}
+
+window.onload = () => {
+  initTheme();
+  App.navegarSeccion('inicio', document.querySelector('.nav-btn.active'));
+  App.cargarKPIInicio();
+  
+  // Diagnóstico: log de estructura de hoja (ejecuta una sola vez)
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run.logSheetStructure();
+    console.log('📋 logSheetStructure() ejecutado - revisa las Extensiones > Registro de ejecuciones en Apps Script');
+  }
+};
+</script>
+
+</body>
+</html>

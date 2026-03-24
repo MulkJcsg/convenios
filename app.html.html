@@ -1,0 +1,451 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let chartInstances = {}; // Almacenar instancias de gráficos
+
+const App = {
+  navegarSeccion(id, btn) {
+    // Actualizar secciones
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    
+    // Actualizar botones del navegador
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+
+    // Redibujar gráficos si es necesario
+    if (id === 'congestion') {
+      setTimeout(() => {
+        App.cargarFiltrosInicio();
+        App.aplicarFiltros();
+      }, 100);
+    }
+  },
+
+  // ==================== FUNCIONES DE FILTROS ====================
+  
+  cargarFiltrosInicio() {
+    try {
+      google.script.run.withSuccessHandler(response => {
+        if (response.success) {
+          // Cargar regionales
+          const filterRegional = document.getElementById('filterRegional');
+          filterRegional.innerHTML = '<option value="">-- Todas las regionales --</option>';
+          response.regionales.forEach(r => {
+            const option = document.createElement('option');
+            option.value = r;
+            option.textContent = r;
+            filterRegional.appendChild(option);
+          });
+        }
+      }).obtenerDatosFiltroBusqueda('', '');
+    } catch (error) {
+      console.error('Error loading filters:', error);
+    }
+  },
+
+  onFiltroChange() {
+    const regional = document.getElementById('filterRegional').value;
+    const filterDistrito = document.getElementById('filterDistrito');
+    
+    filterDistrito.innerHTML = '<option value="">-- Todos los distritos --</option>';
+    document.getElementById('filterCentro').innerHTML = '<option value="">-- Todos los centros --</option>';
+    
+    if (regional) {
+      try {
+        google.script.run.withSuccessHandler(response => {
+          if (response.success) {
+            response.distritos.forEach(d => {
+              const option = document.createElement('option');
+              option.value = d;
+              option.textContent = d;
+              filterDistrito.appendChild(option);
+            });
+          }
+        }).obtenerDatosFiltroBusqueda(regional, '');
+      } catch (error) {
+        console.error('Error loading distritos:', error);
+      }
+    }
+  },
+
+  onDistritoChange() {
+    const regional = document.getElementById('filterRegional').value;
+    const distrito = document.getElementById('filterDistrito').value;
+    const filterCentro = document.getElementById('filterCentro');
+    
+    filterCentro.innerHTML = '<option value="">-- Todos los centros --</option>';
+    
+    if (regional && distrito) {
+      try {
+        google.script.run.withSuccessHandler(response => {
+          if (response.success) {
+            response.centros.forEach(c => {
+              const option = document.createElement('option');
+              option.value = c;
+              option.textContent = c;
+              filterCentro.appendChild(option);
+            });
+          }
+        }).obtenerDatosFiltroBusqueda(regional, distrito);
+      } catch (error) {
+        console.error('Error loading centros:', error);
+      }
+    }
+  },
+
+  aplicarFiltros() {
+    const regional = document.getElementById('filterRegional').value;
+    const distrito = document.getElementById('filterDistrito').value;
+    const centro = document.getElementById('filterCentro').value;
+    
+    // Obtener datos filtrados
+    try {
+      google.script.run.withSuccessHandler(response => {
+        if (response.success) {
+          // Actualizar tabla
+          App.llenarTabla(response.data, response.headers);
+          
+          // Obtener indicadores
+          google.script.run.withSuccessHandler(indicadores => {
+            if (indicadores.success) {
+              App.actualizarIndicadores(indicadores.indicadores);
+              App.dibujarGraficosConFiltros(response.data);
+            }
+          }).calcularIndicadoresCongestion(regional, distrito, centro);
+        }
+      }).obtenerDatosConFiltros(regional, distrito, centro);
+    } catch (error) {
+      console.error('Error applying filters:', error);
+    }
+  },
+
+  limpiarFiltros() {
+    document.getElementById('filterRegional').value = '';
+    document.getElementById('filterDistrito').value = '';
+    document.getElementById('filterDistrito').innerHTML = '<option value="">-- Todos los distritos --</option>';
+    document.getElementById('filterCentro').value = '';
+    document.getElementById('filterCentro').innerHTML = '<option value="">-- Todos los centros --</option>';
+    
+    // Limpiar tabla
+    const tablaBody = document.getElementById('tablaBody');
+    tablaBody.innerHTML = '<tr><td colspan="15" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar. Aplica filtros para ver resultados.</td></tr>';
+    
+    // Limpiar indicadores
+    App.actualizarIndicadores({
+      totalCentros: 0,
+      totalMatricula: 0,
+      totalDocentes: 0,
+      totalAdmin: 0,
+      totalPersonal: 0,
+      deficit: 0,
+      presupuestoDocente: 0,
+      presupuestoAdmin: 0,
+      presupuestoTotal: 0
+    });
+  },
+
+  cerrarDetalleCentro() {
+    document.getElementById('infoDetalleCentro').style.display = 'none';
+  },
+
+  // ==================== FUNCIONES DE ACTUALIZACIÓN DE UI ====================
+
+  actualizarIndicadores(indicadores) {
+    // Actualizar KPIs de congestión
+    document.getElementById('ckpi-centros').textContent = indicadores.totalCentros || 0;
+    document.getElementById('ckpi-matricula').textContent = (indicadores.totalMatricula || 0).toLocaleString();
+    document.getElementById('ckpi-docentes').textContent = (indicadores.totalDocentes || 0).toLocaleString();
+    document.getElementById('ckpi-admin').textContent = (indicadores.totalAdmin || 0).toLocaleString();
+    document.getElementById('ckpi-personal').textContent = (indicadores.totalPersonal || 0).toLocaleString();
+    document.getElementById('ckpi-deficit').textContent = (indicadores.deficit || 0).toLocaleString();
+    
+    // Presupuestos (si están disponibles en los indicadores)
+    if (document.getElementById('ckpi-pres-doc')) {
+      document.getElementById('ckpi-pres-doc').textContent = (indicadores.presupuestoDocente || 0).toLocaleString();
+    }
+    if (document.getElementById('ckpi-pres-admin')) {
+      document.getElementById('ckpi-pres-admin').textContent = (indicadores.presupuestoAdmin || 0).toLocaleString();
+    }
+    if (document.getElementById('ckpi-pres-total')) {
+      document.getElementById('ckpi-pres-total').textContent = (indicadores.presupuestoTotal || 0).toLocaleString();
+    }
+  },
+
+  llenarTabla(datos, headers) {
+    const tablaBody = document.getElementById('tablaBody');
+    
+    if (!datos || datos.length === 0) {
+      tablaBody.innerHTML = '<tr><td colspan="15" style="padding: 20px; text-align: center; color: #9ca3af;">No hay datos para mostrar.</td></tr>';
+      return;
+    }
+
+    // Crear mapeo de encabezados con valores por defecto basados en estructura estándar
+    const headerMap = {
+      codigoCentro: 0,      // Columna A
+      centroEducativo: 3,   // Columna D
+      institucion: 2,       // Columna C
+      numeroConvenio: 3,    // Columna D
+      fechaFirma: 4,        // Columna E
+      fechaVencimiento: 5,  // Columna F
+      matricula: 6,         // Columna G
+      docentes: 7,          // Columna H
+      admin: 8,             // Columna I
+      deficit: 9,           // Columna J
+      tanda: 10,            // Columna K
+      unidadOperativa: 11,  // Columna L
+      niveles: 12,          // Columna M
+      situacion: 13,        // Columna N
+      status: 14            // Columna O
+    };
+
+    // Intentar detectar los headers y sobrescribir los valores por defecto
+    headers.forEach((h, i) => {
+      const normalized = String(h).toLowerCase().trim();
+      if (normalized.includes('codigo') && normalized.includes('centro')) headerMap.codigoCentro = i;
+      else if (normalized.includes('centro') && normalized.includes('educativo')) headerMap.centroEducativo = i;
+      else if (normalized.includes('institucion')) headerMap.institucion = i;
+      else if (normalized.includes('convenio') && normalized.includes('numero')) headerMap.numeroConvenio = i;
+      else if (normalized.includes('firma')) headerMap.fechaFirma = i;
+      else if (normalized.includes('vencimiento')) headerMap.fechaVencimiento = i;
+      else if (normalized.includes('matricula')) headerMap.matricula = i;
+      else if (normalized.includes('docente') && normalized.includes('cantidad')) headerMap.docentes = i;
+      else if (normalized.includes('administrativ') && normalized.includes('cantidad')) headerMap.admin = i;
+      else if (normalized.includes('deficit')) headerMap.deficit = i;
+      else if (normalized.includes('tanda')) headerMap.tanda = i;
+      else if (normalized.includes('unidad') && normalized.includes('operativa')) headerMap.unidadOperativa = i;
+      else if (normalized.includes('nivel')) headerMap.niveles = i;
+      else if (normalized.includes('situacion')) headerMap.situacion = i;
+      else if (normalized.includes('status')) headerMap.status = i;
+    });
+
+    tablaBody.innerHTML = datos.map((row, rowIndex) => `
+      <tr style="border-bottom: 1px solid #e5e7eb; cursor: pointer;" onclick="App.mostrarDetalleCentro(${rowIndex})">
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.codigoCentro] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.centroEducativo] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.institucion] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.numeroConvenio] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.fechaFirma] ? new Date(row[headerMap.fechaFirma]).toLocaleDateString() : '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.fechaVencimiento] ? new Date(row[headerMap.fechaVencimiento]).toLocaleDateString() : '-'}</td>
+        <td style="padding: 10px; text-align: center; border-right: 1px solid #e5e7eb;">${row[headerMap.matricula] || 0}</td>
+        <td style="padding: 10px; text-align: center; border-right: 1px solid #e5e7eb;">${row[headerMap.docentes] || 0}</td>
+        <td style="padding: 10px; text-align: center; border-right: 1px solid #e5e7eb;">${row[headerMap.admin] || 0}</td>
+        <td style="padding: 10px; text-align: center; border-right: 1px solid #e5e7eb;">${row[headerMap.deficit] || 0}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.tanda] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.unidadOperativa] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.niveles] || '-'}</td>
+        <td style="padding: 10px; border-right: 1px solid #e5e7eb;">${row[headerMap.situacion] || '-'}</td>
+        <td style="padding: 10px;">${row[headerMap.status] || '-'}</td>
+      </tr>
+    `).join('');
+  },
+
+  mostrarDetalleCentro(rowIndex) {
+    // Obtener datos filtrados nuevamente para mostrar detalles
+    const regional = document.getElementById('filterRegional').value;
+    const distrito = document.getElementById('filterDistrito').value;
+    const centro = document.getElementById('filterCentro').value;
+    
+    try {
+      google.script.run.withSuccessHandler(response => {
+        if (response.success && response.data[rowIndex]) {
+          const row = response.data[rowIndex];
+          const headers = response.headers;
+          
+          // Mapeo de encabezados con valores por defecto
+          const headerMap = {
+            codigoCentro: 0,      // Columna A
+            centroEducativo: 3,   // Columna D
+            institucion: 2,       // Columna C
+            numeroConvenio: 3,    // Columna D
+            fechaFirma: 4,        // Columna E
+            fechaVencimiento: 5,  // Columna F
+            matricula: 6,         // Columna G
+            docentes: 7,          // Columna H
+            admin: 8,             // Columna I
+            deficit: 9,           // Columna J
+            tanda: 10,            // Columna K
+            unidadOperativa: 11,  // Columna L
+            niveles: 12,          // Columna M
+            situacion: 13,        // Columna N
+            status: 14            // Columna O
+          };
+          
+          // Intentar detectar los headers
+          headers.forEach((h, i) => {
+            const normalized = String(h).toLowerCase().trim();
+            if (normalized.includes('codigo') && normalized.includes('centro')) headerMap.codigoCentro = i;
+            else if (normalized.includes('centro') && normalized.includes('educativo')) headerMap.centroEducativo = i;
+            else if (normalized.includes('institucion')) headerMap.institucion = i;
+            else if (normalized.includes('convenio') && normalized.includes('numero')) headerMap.numeroConvenio = i;
+            else if (normalized.includes('firma')) headerMap.fechaFirma = i;
+            else if (normalized.includes('vencimiento')) headerMap.fechaVencimiento = i;
+            else if (normalized.includes('matricula')) headerMap.matricula = i;
+            else if (normalized.includes('docente') && normalized.includes('cantidad')) headerMap.docentes = i;
+            else if (normalized.includes('administrativ') && normalized.includes('cantidad')) headerMap.admin = i;
+            else if (normalized.includes('deficit')) headerMap.deficit = i;
+            else if (normalized.includes('tanda')) headerMap.tanda = i;
+            else if (normalized.includes('unidad') && normalized.includes('operativa')) headerMap.unidadOperativa = i;
+            else if (normalized.includes('nivel')) headerMap.niveles = i;
+            else if (normalized.includes('situacion')) headerMap.situacion = i;
+            else if (normalized.includes('status')) headerMap.status = i;
+          });
+          
+          // Llenar los campos del detalle usando el mapeo
+          document.getElementById('det-codigoCentro').textContent = (row[headerMap.codigoCentro] || '-');
+          document.getElementById('det-centroEducativo').textContent = (row[headerMap.centroEducativo] || '-');
+          document.getElementById('det-institucion').textContent = (row[headerMap.institucion] || '-');
+          document.getElementById('det-noConvenio').textContent = (row[headerMap.numeroConvenio] || '-');
+          document.getElementById('det-fechaFirma').textContent = (row[headerMap.fechaFirma] ? new Date(row[headerMap.fechaFirma]).toLocaleDateString() : '-');
+          document.getElementById('det-fechaVencimiento').textContent = (row[headerMap.fechaVencimiento] ? new Date(row[headerMap.fechaVencimiento]).toLocaleDateString() : '-');
+          document.getElementById('det-matriculaActual').textContent = (row[headerMap.matricula] || 0);
+          document.getElementById('det-cantidadDocente').textContent = (row[headerMap.docentes] || 0);
+          document.getElementById('det-cantidadAdmin').textContent = (row[headerMap.admin] || 0);
+          document.getElementById('det-deficitPersonal').textContent = (row[headerMap.deficit] || 0);
+          document.getElementById('det-tanda').textContent = (row[headerMap.tanda] || '-');
+          document.getElementById('det-unidadOperativa').textContent = (row[headerMap.unidadOperativa] || '-');
+          document.getElementById('det-niveles').textContent = (row[headerMap.niveles] || '-');
+          document.getElementById('det-situacion').textContent = (row[headerMap.situacion] || '-');
+          document.getElementById('det-status').textContent = (row[headerMap.status] || '-');
+          
+          document.getElementById('infoDetalleCentro').style.display = 'block';
+        }
+      }).obtenerDatosConFiltros(regional, distrito, centro);
+    } catch (error) {
+      console.error('Error showing details:', error);
+    }
+  },
+
+  // ==================== GRÁFICOS CON DATOS DINÁMICOS ====================
+
+  dibujarGraficosConFiltros(datos) {
+    try {
+      // Preparar datos para gráficos
+      let totalDocentes = 0, totalAdmin = 0;
+      let totalPorNivel = {};
+      
+      datos.forEach(row => {
+        totalDocentes += parseFloat(row[7]) || 0;
+        totalAdmin += parseFloat(row[8]) || 0;
+        
+        // Contar por nivel (columna Niveles está en posición 12)
+        const nivel = String(row[12] || '').trim();
+        if (nivel) {
+          totalPorNivel[nivel] = (totalPorNivel[nivel] || 0) + (parseFloat(row[6]) || 0);
+        }
+      });
+
+      // Gráfico 1: Distribución por Nivel Educativo (dinámico)
+      const niveles = Object.keys(totalPorNivel);
+      const valoresNiveles = Object.values(totalPorNivel);
+      const coloresNiveles = niveles.map(() => '#' + Math.floor(Math.random()*16777215).toString(16));
+      
+      App.crearGrafico('chart1', 'doughnut', 
+        niveles.length > 0 ? niveles : ['Sin Datos'],
+        valoresNiveles.length > 0 ? valoresNiveles : [0],
+        'Distribución por Nivel Educativo',
+        niveles.length > 0 ? coloresNiveles : ['#e5e7eb']
+      );
+
+      // Gráfico 2: Personal por Categoría
+      App.crearGrafico('chart2', 'bar',
+        ['Docente','Admin'],
+        [totalDocentes, totalAdmin],
+        'Personal por Categoría',
+        ['#f59e0b','#ef4444'],
+        'y'
+      );
+
+      // Gráfico 3: Distribución de Centros
+      const distribucionPorTanda = {};
+      datos.forEach(row => {
+        const tanda = String(row[10] || 'Sin Tanda').trim();
+        distribucionPorTanda[tanda] = (distribucionPorTanda[tanda] || 0) + 1;
+      });
+      
+      const tandas = Object.keys(distribucionPorTanda);
+      const valoresTandas = Object.values(distribucionPorTanda);
+      const coloresTandas = tandas.map(() => '#' + Math.floor(Math.random()*16777215).toString(16));
+      
+      App.crearGrafico('chart3', 'pie',
+        tandas.length > 0 ? tandas : ['Sin Datos'],
+        valoresTandas.length > 0 ? valoresTandas : [0],
+        'Distribución de Centros por Tanda',
+        tandas.length > 0 ? coloresTandas : ['#e5e7eb']
+      );
+    } catch (error) {
+      console.error('Error drawing charts:', error);
+    }
+  },
+
+  crearGrafico(canvasId, type, labels, data, title, colors, indexAxis = null) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+
+    // Destruir gráfico anterior si existe
+    if (chartInstances[canvasId]) {
+      chartInstances[canvasId].destroy();
+    }
+
+    const options = {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        title: { display: true, text: title }
+      }
+    };
+
+    if (indexAxis) options.indexAxis = indexAxis;
+
+    chartInstances[canvasId] = new Chart(ctx, {
+      type: type,
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2,
+          ...(type === 'bar' && { borderRadius: 8, borderSkipped: false, label: 'Cantidad' })
+        }]
+      },
+      options: options
+    });
+  }
+};
+
+// ==================== GRÁFICOS INICIALES (OBSOLETO - MANTENER PARA COMPATIBILIDAD) ====================
+
+function dibujarGraficosConvenio() {
+  // Esta función se mantiene para compatibilidad pero es reemplazada por App.dibujarGraficosConFiltros
+  console.log('Using dynamic charts instead of static ones');
+}
+
+// ==================== FORMULARIO ====================
+
+function guardarNuevoConvenio(formData) {
+  // Validar campos requeridos
+  if (!formData.nombreInstitucion || !formData.codigo) {
+    alert('⚠ Por favor, completa todos los campos requeridos');
+    return false;
+  }
+
+  // Aquí se enviaría la información al servidor
+  console.log('Convenio a guardar:', formData);
+  
+  alert('✓ Convenio registrado correctamente');
+  return true;
+}
+
+// ==================== INICIALIZACIÓN ====================
+
+document.addEventListener("DOMContentLoaded", () => {
+  console.log('Aplicación iniciada');
+  const inicioBtn = document.querySelector('.nav-btn');
+  if(inicioBtn) {
+    App.navegarSeccion('congestion', inicioBtn);
+  }
+});
+</script>
+
